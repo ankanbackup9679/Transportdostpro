@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<!-- saved from url=(0152)https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html -->
+<html lang="en" crxlauncher=""><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transporter Dost Pro - Multi-Company GST Billing</title>
+    <meta name="description" content="Multi-Company GST Billing Software for Transport Business">
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TD Pro">
+    <link rel="manifest" href="blob:https://ppl-ai-code-interpreter-files.s3.amazonaws.com/9a7989ef-a612-46ca-9617-2323ea205734" id="manifest-placeholder">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,&lt;svg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 100 100&#39;&gt;&lt;text y=&#39;75&#39; font-size=&#39;75&#39;&gt;%F0%9F%9A%9A&lt;/text&gt;&lt;/svg&gt;">
+    <link rel="stylesheet" href="style.css">
+<style></style></head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-screen" style="display: none;">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-logo">🚚</div>
+                <h1 class="login-title">TRANSPORTER DOST PRO</h1>
+                <p class="login-subtitle">Multi-Company GST Billing System</p>
+                
+                <form id="login-form" class="login-form">
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="login-email" placeholder="Enter your email" required="">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" class="form-control" id="login-password" placeholder="Enter your password" required="">
+                            <button type="button" class="password-toggle" id="password-toggle">👁️</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="remember-me">
+                            <input type="checkbox" id="remember-me"> Remember Me
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn--primary btn--full-width">Login</button>
+                    
+                    <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="forgot-password" id="forgot-password">Forgot Password?</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Company Selector Screen -->
+    <div id="company-selector-screen" class="company-selector-screen" style="display: none;">
+        <div class="company-selector-container">
+            <h2 class="company-selector-title">Select Company</h2>
+            <p class="company-selector-subtitle">Choose a company to continue</p>
+            <div id="company-grid" class="company-grid">
+    <div class="company-card" onclick="selectCompany(1)">
+      <div class="company-logo">A</div>
+      <div class="company-card-name">ABC Transport Ltd</div>
+      <div class="company-card-gstin">GSTIN: 27AABCU9603R1ZV</div>
+      <div class="company-card-access">Last accessed: Recently</div>
+    </div>
+  
+    <div class="company-card" onclick="selectCompany(2)">
+      <div class="company-logo">X</div>
+      <div class="company-card-name">XYZ Logistics Pvt Ltd</div>
+      <div class="company-card-gstin">GSTIN: 29AABCX1234P1Z5</div>
+      <div class="company-card-access">Last accessed: Recently</div>
+    </div>
+  </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app-container" class="app-container" style="display: block;">
+    <!-- Mobile Hamburger -->
+    <button class="hamburger-menu" id="hamburger-menu" style="display: none;">☰</button>
+    
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" id="bottom-nav" style="display: none;">
+        <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="bottom-nav-item active" data-page="dashboard">
+            <span class="bottom-nav-icon">🏠</span>
+            <span class="bottom-nav-label">Home</span>
+        </a>
+        <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="bottom-nav-item" data-page="invoice">
+            <span class="bottom-nav-icon">📄</span>
+            <span class="bottom-nav-label">Invoice</span>
+        </a>
+        <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="bottom-nav-item" data-page="master">
+            <span class="bottom-nav-icon">📋</span>
+            <span class="bottom-nav-label">Master</span>
+        </a>
+        <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="bottom-nav-item" data-page="gst-master">
+            <span class="bottom-nav-icon">🧾</span>
+            <span class="bottom-nav-label">GST</span>
+        </a>
+        <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="bottom-nav-item" data-page="settings">
+            <span class="bottom-nav-icon">⚙️</span>
+            <span class="bottom-nav-label">Settings</span>
+        </a>
+    </nav>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay" style="display: none;"></div>
+    
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>🚚 TRANSPORTER DOST PRO</h2>
+            <button class="sidebar-close" id="sidebar-close" style="display: none;">✕</button>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="nav-item active" data-page="dashboard">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="nav-item" data-page="invoice">
+                <span class="nav-icon">📄</span>
+                <span>Invoice</span>
+            </a>
+            <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="nav-item" data-page="purchase">
+                <span class="nav-icon">🛒</span>
+                <span>Purchase</span>
+            </a>
+            <div class="nav-item-group">
+                <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="nav-item" data-page="master">
+                    <span class="nav-icon">📋</span>
+                    <span>Master</span>
+                    <span class="nav-arrow">▼</span>
+                </a>
+                <div class="submenu">
+                    <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="submenu-item" data-page="item-master">Item Master</a>
+                    <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="submenu-item" data-page="vehicle-master">Vehicle Master</a>
+                    <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="submenu-item" data-page="party-master">Party Master</a>
+                </div>
+            </div>
+            <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="nav-item" data-page="whatsapp-log">
+                <span class="nav-icon">💬</span>
+                <span>WhatsApp Log</span>
+            </a>
+            <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="nav-item" data-page="gst-master">
+                <span class="nav-icon">🧾</span>
+                <span>GST Master</span>
+            </a>
+            <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="nav-item" data-page="ledger">
+                <span class="nav-icon">💰</span>
+                <span>Ledger</span>
+            </a>
+            <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="nav-item" data-page="manage-companies" id="manage-companies-nav" style="display: flex;">
+                <span class="nav-icon">🏢</span>
+                <span>Manage Companies</span>
+            </a>
+            <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="nav-item" data-page="user-management" id="user-management-nav" style="display: flex;">
+                <span class="nav-icon">👥</span>
+                <span>User Management</span>
+            </a>
+            <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="nav-item" data-page="settings">
+                <span class="nav-icon">⚙️</span>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- App Header -->
+    <header class="app-header" id="app-header" style="display: flex;">
+        <div class="app-header-left">
+            <!-- Company Switcher Dropdown -->
+            <div class="company-switcher-dropdown" id="companySwitcher">
+                <button class="company-switcher-btn" onclick="toggleCompanyDropdown()" id="companySwitcherBtn">
+                    <span class="company-icon">🏢</span>
+                    <span class="company-name" id="header-company-name">ABC Transport Ltd</span>
+                    <span class="dropdown-arrow">▼</span>
+                </button>
+                
+                <!-- Company Dropdown Menu -->
+                <div class="dropdown-menu company-dropdown-menu" id="companyMenu" style="display: none;">
+                    <div class="dropdown-header">
+                        <strong>Switch Company</strong>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <div id="companyListDropdown"><a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="dropdown-item company-item">
+      <div class="company-item-content">
+        <div class="company-item-main">
+          <strong>ABC Transport Ltd</strong>
+          <small>27AABCU9603R1ZV</small>
+        </div>
+        <span class="current-badge">✓ Current</span>
+      </div>
+    </a><a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="dropdown-item company-item">
+      <div class="company-item-content">
+        <div class="company-item-main">
+          <strong>XYZ Logistics Pvt Ltd</strong>
+          <small>29AABCX1234P1Z5</small>
+        </div>
+        
+      </div>
+    </a><a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="dropdown-item company-item">
+      <div class="company-item-content">
+        <div class="company-item-main">
+          <strong>Quick Cargo Services</strong>
+          <small>24AAPCQ1234Q1Z6</small>
+        </div>
+        
+      </div>
+    </a></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="app-header-right">
+            <button class="install-app-btn" id="install-app-btn" style="display: none;">📲 Install App</button>
+            
+            <!-- Notifications (optional) -->
+            <button class="icon-btn" onclick="showNotifications()" title="Notifications" style="display: none;">🔔</button>
+            
+            <!-- Profile Dropdown -->
+            <div class="profile-dropdown" id="profileDropdown">
+                <button class="profile-btn" onclick="toggleProfileDropdown()" id="profileBtn">
+                    <span class="profile-icon" id="user-avatar">SA</span>
+                    <span class="profile-name" id="currentUserName">Super Admin</span>
+                    <span class="dropdown-arrow">▼</span>
+                </button>
+                
+                <!-- Profile Dropdown Menu -->
+                <div class="dropdown-menu profile-dropdown-menu" id="profileMenu" style="display: none;">
+                    <div class="dropdown-header">
+                        <div class="user-info">
+                            <strong id="dropdownUserName">Super Admin</strong>
+                            <small id="dropdownUserEmail">admin@transporterdost.com</small>
+                        </div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="dropdown-item" onclick="openProfile(); return false;">
+                        <span>👤</span> My Profile
+                    </a>
+                    <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="dropdown-item" onclick="openSettings(); return false;">
+                        <span>⚙️</span> Settings
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/303a206d6da4dbdb91f10a3dfc1fdf10/15698314-bbd9-4a32-a339-35cde02d4e56/index.html#" class="dropdown-item logout-item" onclick="logout(); return false;">
+                        <span>🚪</span> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Offline Indicator -->
+    <div class="offline-indicator" id="offline-indicator" style="display: none;">
+        📡 You're offline - Changes will sync when you're back online
+    </div>
+    
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+        <!-- Dashboard Page -->
+        <section id="dashboard" class="page active">
+            <div class="page-header">
+                <h1>Dashboard</h1>
+            </div>
+            
+            <div id="gst-alert" class="alert alert-danger" style="display:none;">
+                <strong>⚠️ GST Filing Due!</strong> <span id="alert-message"></span>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon">📄</div>
+                    <div class="kpi-content">
+                        <div class="kpi-label">Total Invoices</div>
+                        <div class="kpi-value" id="kpi-total-invoices">2</div>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">💵</div>
+                    <div class="kpi-content">
+                        <div class="kpi-label">Monthly Revenue</div>
+                        <div class="kpi-value" id="kpi-monthly-revenue">₹20060.00</div>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">⏳</div>
+                    <div class="kpi-content">
+                        <div class="kpi-label">Pending Payments</div>
+                        <div class="kpi-value" id="kpi-pending-payments">₹20060.00</div>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">✅</div>
+                    <div class="kpi-content">
+                        <div class="kpi-label">GST Filing Status</div>
+                        <div class="kpi-value" id="kpi-gst-status">2 Pending</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 24px;">
+                <div class="card__header">
+                    <h3>Recent Invoices</h3>
+                </div>
+                <div class="card__body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Invoice No</th>
+                                    <th>Date</th>
+                                    <th>Party Name</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-invoices-table">
+      <tr>
+        <td>INV/2025-26/0002</td>
+        <td>15/11/2025</td>
+        <td>Star Transport Co</td>
+        <td>₹2360.00</td>
+        <td>
+          <button class="btn btn--sm btn--secondary" onclick="viewInvoice(&#39;INV/2025-26/0002&#39;)">View</button>
+          <button class="btn btn--sm btn--secondary" onclick="editInvoice(&#39;INV/2025-26/0002&#39;)">Edit</button>
+          <button class="btn btn--sm btn--danger" onclick="deleteInvoice(&#39;INV/2025-26/0002&#39;)">Delete</button>
+        </td>
+      </tr>
+    
+      <tr>
+        <td>INV/2025-26/0001</td>
+        <td>1/11/2025</td>
+        <td>ABC Logistics Ltd</td>
+        <td>₹17700.00</td>
+        <td>
+          <button class="btn btn--sm btn--secondary" onclick="viewInvoice(&#39;INV/2025-26/0001&#39;)">View</button>
+          <button class="btn btn--sm btn--secondary" onclick="editInvoice(&#39;INV/2025-26/0001&#39;)">Edit</button>
+          <button class="btn btn--sm btn--danger" onclick="deleteInvoice(&#39;INV/2025-26/0001&#39;)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Invoice Page -->
+        <section id="invoice" class="page">
+            <div class="page-header">
+                <h1>Invoice Management</h1>
+            </div>
+
+            <div class="card">
+                <div class="card__header">
+                    <h3 id="invoice-form-title">Create New Invoice</h3>
+                </div>
+                <div class="card__body">
+                    <form id="invoice-form">
+                        <input type="hidden" id="edit-invoice-no" value="">
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Invoice Number</label>
+                                <input type="text" class="form-control" id="invoice-number" readonly="">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Invoice Date</label>
+                                <input type="date" class="form-control" id="invoice-date" required="">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Bill To Party *</label>
+                                <select class="form-control" id="bill-to-party" required="">
+                                    <option value="">Select Party</option>
+                                </select>
+                                <div class="party-details" id="bill-to-details"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Ship To Party *</label>
+                                <select class="form-control" id="ship-to-party" required="">
+                                    <option value="">Select Party</option>
+                                </select>
+                                <button type="button" class="btn btn--sm btn--secondary" id="copy-bill-to" style="margin-top: 8px;">Copy from Bill To</button>
+                                <div class="party-details" id="ship-to-details"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-section-title">Items</div>
+                        <div id="invoice-items">
+                            <!-- Items will be added dynamically -->
+                        </div>
+                        <button type="button" class="btn btn--secondary" id="add-item-btn">+ Add Item</button>
+
+                        <div class="form-section-title">Vehicle &amp; Location Details</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Vehicle Number</label>
+                                <div style="display: flex; gap: 8px; align-items: center;">
+                                    <select class="form-control" id="vehicle-select" style="flex: 1;">
+                                        <option value="">Select Vehicle</option>
+                                    </select>
+                                    <label style="display: flex; align-items: center; gap: 4px; white-space: nowrap;">
+                                        <input type="checkbox" id="manual-vehicle-toggle"> Manual
+                                    </label>
+                                </div>
+                                <input type="text" class="form-control" id="vehicle-manual" placeholder="Enter vehicle number" style="margin-top: 8px; display: none;">
+                                <div class="vehicle-details" id="vehicle-details"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">From Location</label>
+                                <input type="text" class="form-control" id="from-location">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">To Location</label>
+                                <input type="text" class="form-control" id="to-location">
+                            </div>
+                        </div>
+
+                        <div class="form-section-title">GST Calculation</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">GST Rate %</label>
+                                <select class="form-control" id="gst-rate">
+                                    <option value="5">5%</option>
+                                    <option value="12">12%</option>
+                                    <option value="18" selected="">18%</option>
+                                    <option value="28">28%</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" style="display: flex; align-items: center; gap: 8px;">
+                                    <input type="checkbox" id="reverse-charge"> Reverse Charge Applicable
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="gst-summary">
+                            <div class="summary-row">
+                                <span>Taxable Amount:</span>
+                                <span id="taxable-amount">₹0.00</span>
+                            </div>
+                            <div class="summary-row" id="cgst-row">
+                                <span>CGST:</span>
+                                <span id="cgst-amount">₹0.00</span>
+                            </div>
+                            <div class="summary-row" id="sgst-row">
+                                <span>SGST:</span>
+                                <span id="sgst-amount">₹0.00</span>
+                            </div>
+                            <div class="summary-row" id="igst-row" style="display: none;">
+                                <span>IGST:</span>
+                                <span id="igst-amount">₹0.00</span>
+                            </div>
+                            <div class="summary-row total">
+                                <span>Total Amount:</span>
+                                <span id="total-amount">₹0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--primary">Save Invoice</button>
+                            <button type="button" class="btn btn--secondary" id="clear-invoice-form">Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 24px;">
+                <div class="card__header">
+                    <h3>Invoice List</h3>
+                    <div class="header-actions">
+                        <input type="text" class="form-control" id="search-invoice" placeholder="Search by invoice number..." style="width: 250px;">
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Invoice No</th>
+                                    <th>Date</th>
+                                    <th>Bill To</th>
+                                    <th>Ship To</th>
+                                    <th>Vehicle No</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoice-list-table">
+                                <tr>
+                                    <td colspan="7" class="empty-state">No invoices found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Purchase Page -->
+        <section id="purchase" class="page">
+            <div class="page-header">
+                <h1>Purchase Management</h1>
+            </div>
+
+            <div class="card">
+                <div class="card__header">
+                    <h3 id="purchase-form-title">Add Purchase</h3>
+                </div>
+                <div class="card__body">
+                    <form id="purchase-form">
+                        <input type="hidden" id="edit-purchase-id" value="">
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Vendor Name *</label>
+                                <input type="text" class="form-control" id="vendor-name" required="">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Vendor GSTIN</label>
+                                <input type="text" class="form-control" id="vendor-gstin">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Purchase Date *</label>
+                                <input type="date" class="form-control" id="purchase-date" required="">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Vendor Address</label>
+                            <textarea class="form-control" id="vendor-address" rows="2"></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Item Description *</label>
+                                <input type="text" class="form-control" id="purchase-item-desc" required="">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Amount *</label>
+                                <input type="number" class="form-control" id="purchase-amount" step="0.01" required="">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">GST Rate %</label>
+                                <select class="form-control" id="purchase-gst-rate">
+                                    <option value="5">5%</option>
+                                    <option value="12">12%</option>
+                                    <option value="18" selected="">18%</option>
+                                    <option value="28">28%</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="gst-summary">
+                            <div class="summary-row">
+                                <span>Taxable Amount:</span>
+                                <span id="purchase-taxable">₹0.00</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>CGST:</span>
+                                <span id="purchase-cgst">₹0.00</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>SGST:</span>
+                                <span id="purchase-sgst">₹0.00</span>
+                            </div>
+                            <div class="summary-row total">
+                                <span>Total Amount:</span>
+                                <span id="purchase-total">₹0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--primary">Save Purchase</button>
+                            <button type="button" class="btn btn--secondary" id="clear-purchase-form">Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 24px;">
+                <div class="card__header">
+                    <h3>Purchase List</h3>
+                </div>
+                <div class="card__body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Vendor Name</th>
+                                    <th>GSTIN</th>
+                                    <th>Item</th>
+                                    <th>Amount</th>
+                                    <th>GST</th>
+                                    <th>Total</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="purchase-list-table">
+                                <tr>
+                                    <td colspan="8" class="empty-state">No purchases found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Item Master Page -->
+        <section id="item-master" class="page">
+            <div class="page-header">
+                <h1>Item Master</h1>
+            </div>
+
+            <div class="card">
+                <div class="card__header">
+                    <h3 id="item-form-title">Add Item</h3>
+                </div>
+                <div class="card__body">
+                    <form id="item-form">
+                        <input type="hidden" id="edit-item-id" value="">
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Item Name *</label>
+                                <input type="text" class="form-control" id="item-name" required="">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">HSN Code *</label>
+                                <input type="text" class="form-control" id="item-hsn" required="">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="item-description" rows="2"></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">UOM *</label>
+                                <input type="text" class="form-control" id="item-uom" placeholder="e.g., Service, Kg, Pcs" required="">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">GST Rate % *</label>
+                                <select class="form-control" id="item-gst-rate" required="">
+                                    <option value="5">5%</option>
+                                    <option value="12">12%</option>
+                                    <option value="18" selected="">18%</option>
+                                    <option value="28">28%</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Base Rate *</label>
+                                <input type="number" class="form-control" id="item-rate" step="0.01" required="">
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--primary">Save Item</button>
+                            <button type="button" class="btn btn--secondary" id="clear-item-form">Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 24px;">
+                <div class="card__header">
+                    <h3>Item List</h3>
+                    <div class="header-actions">
+                        <input type="text" class="form-control" id="search-item" placeholder="Search items..." style="width: 250px;">
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Item Name</th>
+                                    <th>HSN Code</th>
+                                    <th>Description</th>
+                                    <th>UOM</th>
+                                    <th>GST Rate</th>
+                                    <th>Base Rate</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="item-list-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vehicle Master Page -->
+        <section id="vehicle-master" class="page">
+            <div class="page-header">
+                <h1>Vehicle Master</h1>
+            </div>
+
+            <div class="card">
+                <div class="card__header">
+                    <h3 id="vehicle-form-title">Add Vehicle</h3>
+                </div>
+                <div class="card__body">
+                    <form id="vehicle-form">
+                        <input type="hidden" id="edit-vehicle-id" value="">
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Vehicle Number *</label>
+                                <input type="text" class="form-control" id="vehicle-number" required="">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Driver Name *</label>
+                                <input type="text" class="form-control" id="driver-name" required="">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Driver Contact *</label>
+                                <input type="tel" class="form-control" id="driver-contact" required="">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Registration Date</label>
+                                <input type="date" class="form-control" id="reg-date">
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--primary">Save Vehicle</button>
+                            <button type="button" class="btn btn--secondary" id="clear-vehicle-form">Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 24px;">
+                <div class="card__header">
+                    <h3>Vehicle List</h3>
+                    <div class="header-actions">
+                        <input type="text" class="form-control" id="search-vehicle" placeholder="Search vehicles..." style="width: 250px;">
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Vehicle Number</th>
+                                    <th>Driver Name</th>
+                                    <th>Driver Contact</th>
+                                    <th>Registration Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vehicle-list-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Party Master Page -->
+        <section id="party-master" class="page">
+            <div class="page-header">
+                <h1>Party Master</h1>
+            </div>
+
+            <div class="card">
+                <div class="card__header">
+                    <h3 id="party-form-title">Add Party</h3>
+                </div>
+                <div class="card__body">
+                    <form id="party-form">
+                        <input type="hidden" id="edit-party-id" value="">
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Party Name *</label>
+                                <input type="text" class="form-control" id="party-name" required="">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">GSTIN *</label>
+                                <input type="text" class="form-control" id="party-gstin" required="">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">PAN Number</label>
+                                <input type="text" class="form-control" id="party-pan">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Address Line 1 *</label>
+                            <input type="text" class="form-control" id="party-address" required="">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">City *</label>
+                                <input type="text" class="form-control" id="party-city" required="">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">State *</label>
+                                <select class="form-control" id="party-state" required="">
+                                    <option value="">Select State</option>
+                                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                    <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                                    <option value="Assam">Assam</option>
+                                    <option value="Bihar">Bihar</option>
+                                    <option value="Chhattisgarh">Chhattisgarh</option>
+                                    <option value="Goa">Goa</option>
+                                    <option value="Gujarat">Gujarat</option>
+                                    <option value="Haryana">Haryana</option>
+                                    <option value="Himachal Pradesh">Himachal Pradesh</option>
+                                    <option value="Jharkhand">Jharkhand</option>
+                                    <option value="Karnataka">Karnataka</option>
+                                    <option value="Kerala">Kerala</option>
+                                    <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                    <option value="Maharashtra">Maharashtra</option>
+                                    <option value="Manipur">Manipur</option>
+                                    <option value="Meghalaya">Meghalaya</option>
+                                    <option value="Mizoram">Mizoram</option>
+                                    <option value="Nagaland">Nagaland</option>
+                                    <option value="Odisha">Odisha</option>
+                                    <option value="Punjab">Punjab</option>
+                                    <option value="Rajasthan">Rajasthan</option>
+                                    <option value="Sikkim">Sikkim</option>
+                                    <option value="Tamil Nadu">Tamil Nadu</option>
+                                    <option value="Telangana">Telangana</option>
+                                    <option value="Tripura">Tripura</option>
+                                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                    <option value="Uttarakhand">Uttarakhand</option>
+                                    <option value="West Bengal">West Bengal</option>
+                                    <option value="Delhi">Delhi</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Pincode *</label>
+                                <input type="text" class="form-control" id="party-pincode" required="">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Contact Number</label>
+                                <input type="tel" class="form-control" id="party-contact">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="party-email">
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--primary">Save Party</button>
+                            <button type="button" class="btn btn--secondary" id="clear-party-form">Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 24px;">
+                <div class="card__header">
+                    <h3>Party List</h3>
+                    <div class="header-actions">
+                        <input type="text" class="form-control" id="search-party" placeholder="Search parties..." style="width: 250px;">
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Party Name</th>
+                                    <th>GSTIN</th>
+                                    <th>City</th>
+                                    <th>State</th>
+                                    <th>Contact</th>
+                                    <th>WhatsApp</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="party-list-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GST Master Page -->
+        <section id="gst-master" class="page">
+            <div class="page-header">
+                <h1>GST Master</h1>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" data-tab="gstr1">GSTR-1</button>
+                <button class="tab" data-tab="gstr3b">GSTR-3B</button>
+                <button class="tab" data-tab="filing-tracker">Filing Tracker</button>
+            </div>
+
+            <!-- GSTR-1 Tab -->
+            <div id="gstr1" class="tab-content active">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>GSTR-1 Generation</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Month</label>
+                                <select class="form-control" id="gstr1-month">
+                                    <option value="01">January</option>
+                                    <option value="02">February</option>
+                                    <option value="03">March</option>
+                                    <option value="04">April</option>
+                                    <option value="05">May</option>
+                                    <option value="06">June</option>
+                                    <option value="07">July</option>
+                                    <option value="08">August</option>
+                                    <option value="09">September</option>
+                                    <option value="10">October</option>
+                                    <option value="11" selected="">November</option>
+                                    <option value="12">December</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Year</label>
+                                <input type="number" class="form-control" id="gstr1-year" value="2025">
+                            </div>
+                            <div class="form-group" style="display: flex; align-items: flex-end;">
+                                <button type="button" class="btn btn--primary" id="generate-gstr1">Generate Report</button>
+                            </div>
+                        </div>
+
+                        <div id="gstr1-summary" style="display: none; margin-top: 24px;">
+                            <div class="gst-summary">
+                                <div class="summary-row">
+                                    <span>Total Invoices:</span>
+                                    <span id="gstr1-total-invoices">0</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Total Taxable Value:</span>
+                                    <span id="gstr1-taxable">₹0.00</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Total CGST:</span>
+                                    <span id="gstr1-cgst">₹0.00</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Total SGST:</span>
+                                    <span id="gstr1-sgst">₹0.00</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Total IGST:</span>
+                                    <span id="gstr1-igst">₹0.00</span>
+                                </div>
+                                <div class="summary-row total">
+                                    <span>Total Tax:</span>
+                                    <span id="gstr1-total-tax">₹0.00</span>
+                                </div>
+                            </div>
+
+                            <div class="form-actions" style="margin-top: 16px;">
+                                <button type="button" class="btn btn--primary" id="download-gstr1-json">Download JSON</button>
+                                <button type="button" class="btn btn--secondary" id="download-gstr1-excel">Download Excel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GSTR-3B Tab -->
+            <div id="gstr3b" class="tab-content">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>GSTR-3B Generation</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Month</label>
+                                <select class="form-control" id="gstr3b-month">
+                                    <option value="01">January</option>
+                                    <option value="02">February</option>
+                                    <option value="03">March</option>
+                                    <option value="04">April</option>
+                                    <option value="05">May</option>
+                                    <option value="06">June</option>
+                                    <option value="07">July</option>
+                                    <option value="08">August</option>
+                                    <option value="09">September</option>
+                                    <option value="10">October</option>
+                                    <option value="11" selected="">November</option>
+                                    <option value="12">December</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Year</label>
+                                <input type="number" class="form-control" id="gstr3b-year" value="2025">
+                            </div>
+                            <div class="form-group" style="display: flex; align-items: flex-end;">
+                                <button type="button" class="btn btn--primary" id="generate-gstr3b">Generate Summary</button>
+                            </div>
+                        </div>
+
+                        <div id="gstr3b-summary" style="display: none; margin-top: 24px;">
+                            <div class="gst-summary">
+                                <div class="summary-row">
+                                    <span>Total Outward Taxable Value:</span>
+                                    <span id="gstr3b-outward-taxable">₹0.00</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Total CGST (Outward):</span>
+                                    <span id="gstr3b-outward-cgst">₹0.00</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Total SGST (Outward):</span>
+                                    <span id="gstr3b-outward-sgst">₹0.00</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Total IGST (Outward):</span>
+                                    <span id="gstr3b-outward-igst">₹0.00</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>ITC Available (from Purchases):</span>
+                                    <span id="gstr3b-itc">₹0.00</span>
+                                </div>
+                                <div class="summary-row total">
+                                    <span>Net Tax Payable:</span>
+                                    <span id="gstr3b-net-tax">₹0.00</span>
+                                </div>
+                            </div>
+
+                            <div class="form-actions" style="margin-top: 16px;">
+                                <button type="button" class="btn btn--primary" id="download-gstr3b-json">Download JSON</button>
+                                <button type="button" class="btn btn--secondary" id="download-gstr3b-excel">Download Excel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filing Tracker Tab -->
+            <div id="filing-tracker" class="tab-content">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>GST Filing Tracker</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Month</th>
+                                        <th>GSTR-1 Due Date</th>
+                                        <th>GSTR-1 Status</th>
+                                        <th>GSTR-3B Due Date</th>
+                                        <th>GSTR-3B Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="filing-tracker-table">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ledger Page -->
+        <section id="ledger" class="page">
+            <div class="page-header">
+                <h1>Ledger</h1>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" data-tab="party-ledger">Party Ledger</button>
+                <button class="tab" data-tab="vehicle-ledger">Vehicle Ledger</button>
+            </div>
+
+            <!-- Party Ledger Tab -->
+            <div id="party-ledger" class="tab-content active">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Party Ledger</h3>
+                        <div class="header-actions">
+                            <select class="form-control" id="ledger-party-select" style="width: 250px;">
+                                <option value="">Select Party</option>
+                            </select>
+                            <button type="button" class="btn btn--primary" id="add-party-transaction">+ Add Transaction</button>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <div id="party-ledger-summary" class="kpi-grid" style="display: none; margin-bottom: 24px;">
+                            <div class="kpi-card">
+                                <div class="kpi-content">
+                                    <div class="kpi-label">Total Debit</div>
+                                    <div class="kpi-value" id="party-total-debit">₹0.00</div>
+                                </div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-content">
+                                    <div class="kpi-label">Total Credit</div>
+                                    <div class="kpi-value" id="party-total-credit">₹0.00</div>
+                                </div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-content">
+                                    <div class="kpi-label">Closing Balance</div>
+                                    <div class="kpi-value" id="party-closing-balance">₹0.00</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Particulars</th>
+                                        <th>Debit</th>
+                                        <th>Credit</th>
+                                        <th>Balance</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="party-ledger-table">
+                                    <tr>
+                                        <td colspan="6" class="empty-state">Select a party to view ledger</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicle Ledger Tab -->
+            <div id="vehicle-ledger" class="tab-content">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Vehicle Ledger</h3>
+                        <div class="header-actions">
+                            <select class="form-control" id="ledger-vehicle-select" style="width: 250px;">
+                                <option value="">Select Vehicle</option>
+                            </select>
+                            <button type="button" class="btn btn--primary" id="add-vehicle-transaction">+ Add Transaction</button>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <div id="vehicle-ledger-summary" class="kpi-grid" style="display: none; margin-bottom: 24px;">
+                            <div class="kpi-card">
+                                <div class="kpi-content">
+                                    <div class="kpi-label">Total Debit</div>
+                                    <div class="kpi-value" id="vehicle-total-debit">₹0.00</div>
+                                </div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-content">
+                                    <div class="kpi-label">Total Credit</div>
+                                    <div class="kpi-value" id="vehicle-total-credit">₹0.00</div>
+                                </div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-content">
+                                    <div class="kpi-label">Closing Balance</div>
+                                    <div class="kpi-value" id="vehicle-closing-balance">₹0.00</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Particulars</th>
+                                        <th>Debit</th>
+                                        <th>Credit</th>
+                                        <th>Balance</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vehicle-ledger-table">
+                                    <tr>
+                                        <td colspan="6" class="empty-state">Select a vehicle to view ledger</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WhatsApp Log Page -->
+        <section id="whatsapp-log" class="page">
+            <div class="page-header">
+                <h1>WhatsApp Log</h1>
+            </div>
+
+            <div class="card">
+                <div class="card__header">
+                    <h3>WhatsApp Message History</h3>
+                </div>
+                <div class="card__body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date &amp; Time</th>
+                                    <th>Invoice No</th>
+                                    <th>Party Name</th>
+                                    <th>Phone Number</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="whatsapp-log-table">
+                                <tr>
+                                    <td colspan="5" class="empty-state">No WhatsApp messages sent yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- User Management Page -->
+        <section id="user-management" class="page">
+            <div class="page-header">
+                <h1>User Management</h1>
+            </div>
+
+            <div class="card">
+                <div class="card__header">
+                    <h3>Users</h3>
+                    <div class="header-actions">
+                        <input type="text" class="form-control" id="search-user" placeholder="Search by name or email..." style="width: 250px;">
+                        <select class="form-control" id="filter-role" style="width: 150px;">
+                            <option value="">All Roles</option>
+                            <option value="super_admin">Super Admin</option>
+                            <option value="company_admin">Company Admin</option>
+                            <option value="manager">Manager</option>
+                            <option value="accountant">Accountant</option>
+                            <option value="viewer">Viewer</option>
+                        </select>
+                        <select class="form-control" id="filter-status" style="width: 120px;">
+                            <option value="">All</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                        <button type="button" class="btn btn--primary" id="add-user-btn">+ Add New User</button>
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div id="user-count" style="margin-bottom: var(--space-16); color: var(--color-text-secondary); font-size: var(--font-size-sm);"></div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Companies</th>
+                                    <th>Status</th>
+                                    <th>Last Login</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-list-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Manage Companies Page -->
+        <section id="manage-companies" class="page">
+            <div class="page-header">
+                <h1>Manage Companies</h1>
+            </div>
+
+            <div class="card">
+                <div class="card__header">
+                    <h3>Company List</h3>
+                    <div class="header-actions">
+                        <button type="button" class="btn btn--primary" id="add-company-btn">+ Add New Company</button>
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Company Name</th>
+                                    <th>GSTIN</th>
+                                    <th>State</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="companies-list-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings Page -->
+        <section id="settings" class="page">
+            <div class="page-header">
+                <h1>Settings</h1>
+            </div>
+
+            <div class="card">
+                <div class="card__header">
+                    <h3>Company Details</h3>
+                </div>
+                <div class="card__body">
+                    <form id="settings-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Company Name *</label>
+                                <input type="text" class="form-control" id="company-name" required="">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">GSTIN *</label>
+                                <input type="text" class="form-control" id="company-gstin" required="">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">PAN Number *</label>
+                                <input type="text" class="form-control" id="company-pan" required="">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Address *</label>
+                            <textarea class="form-control" id="company-address" rows="3" required=""></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">State *</label>
+                                <select class="form-control" id="company-state" required="">
+                                    <option value="">Select State</option>
+                                    <option value="Maharashtra">Maharashtra</option>
+                                    <option value="Karnataka">Karnataka</option>
+                                    <option value="Tamil Nadu">Tamil Nadu</option>
+                                    <option value="Gujarat">Gujarat</option>
+                                    <option value="Delhi">Delhi</option>
+                                    <option value="Rajasthan">Rajasthan</option>
+                                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                    <option value="West Bengal">West Bengal</option>
+                                    <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-section-title">Bank Details</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Bank Name</label>
+                                <input type="text" class="form-control" id="bank-name">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Account Number</label>
+                                <input type="text" class="form-control" id="account-number">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">IFSC Code</label>
+                                <input type="text" class="form-control" id="ifsc-code">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Company Logo URL</label>
+                                <input type="text" class="form-control" id="logo-url" placeholder="https://example.com/logo.png">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Financial Year</label>
+                                <input type="text" class="form-control" id="financial-year" placeholder="2025-26">
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--primary">Save Settings</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 24px;">
+                <div class="card__header">
+                    <h3>Backup &amp; Restore</h3>
+                </div>
+                <div class="card__body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <button type="button" class="btn btn--primary" id="backup-data">📥 Backup Database</button>
+                            <p style="margin-top: 8px; font-size: 12px; color: var(--color-text-secondary);">Download all data as JSON file</p>
+                        </div>
+                        <div class="form-group">
+                            <input type="file" id="restore-file" accept=".json" style="display: none;">
+                            <button type="button" class="btn btn--secondary" id="restore-data">📤 Restore Database</button>
+                            <p style="margin-top: 8px; font-size: 12px; color: var(--color-text-secondary);">Upload JSON file to restore data</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 24px; display: block;" id="company-management-card">
+                <div class="card__header">
+                    <h3>Company Management (Super Admin Only)</h3>
+                </div>
+                <div class="card__body">
+                    <p style="color: var(--color-text-secondary);">Company management features available for super admin users.</p>
+                    <button type="button" class="btn btn--primary" id="manage-companies-btn">Manage Companies</button>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 24px;">
+                <div class="card__header">
+                    <h3>WhatsApp Message Templates</h3>
+                </div>
+                <div class="card__body">
+                    <div class="form-group">
+                        <label class="form-label">Invoice Notification Template</label>
+                        <textarea class="form-control" id="whatsapp-invoice-template" rows="8" placeholder="Hello {PARTY_NAME}...">Hello {PARTY_NAME},
+
+Your invoice from {COMPANY_NAME}
+Invoice No: {INVOICE_NO}
+Date: {INVOICE_DATE}
+Amount: ₹{AMOUNT}
+
+For payment, use our bank details:
+Account: {ACCOUNT_NUMBER}
+IFSC: {IFSC_CODE}
+Bank: {BANK_NAME}
+
+Thank you for your business!
+- {COMPANY_NAME}</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Payment Reminder Template</label>
+                        <textarea class="form-control" id="whatsapp-reminder-template" rows="6" placeholder="Dear {PARTY_NAME}...">Dear {PARTY_NAME},
+
+Your payment of ₹{AMOUNT} for invoice {INVOICE_NO} is pending.
+
+Please pay at your earliest convenience.
+
+Thank you!
+- {COMPANY_NAME}</textarea>
+                    </div>
+                    
+                    <button type="button" class="btn btn--primary" id="save-whatsapp-templates">Save Templates</button>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 24px;">
+                <div class="card__header">
+                    <h3>Mobile App Features</h3>
+                </div>
+                <div class="card__body">
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 8px;">
+                            <input type="checkbox" id="enable-notifications"> Enable Push Notifications
+                        </label>
+                        <p style="margin-top: 8px; font-size: 12px; color: var(--color-text-secondary);">Get notified 2 days before GST filing deadline</p>
+                    </div>
+                    
+                    <button type="button" class="btn btn--secondary" id="scan-document-btn">📷 Scan Document (Coming Soon)</button>
+                </div>
+            </div>
+        </section>
+    </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast success">Login successful!</div>
+
+    <!-- Modals -->
+    <div id="transaction-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Transaction</h3>
+                <button class="modal-close" id="close-transaction-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="transaction-form">
+                    <input type="hidden" id="transaction-type" value="">
+                    <input type="hidden" id="transaction-name" value="">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Date *</label>
+                        <input type="date" class="form-control" id="transaction-date" required="">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Transaction Type *</label>
+                        <select class="form-control" id="transaction-trans-type" required="">
+                            <option value="debit">Debit</option>
+                            <option value="credit">Credit</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Amount *</label>
+                        <input type="number" class="form-control" id="transaction-amount" step="0.01" required="">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Payment Mode</label>
+                        <select class="form-control" id="transaction-payment-mode">
+                            <option value="Cash">Cash</option>
+                            <option value="Cheque">Cheque</option>
+                            <option value="NEFT">NEFT</option>
+                            <option value="RTGS">RTGS</option>
+                            <option value="UPI">UPI</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Reference No</label>
+                        <input type="text" class="form-control" id="transaction-reference">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Remarks</label>
+                        <textarea class="form-control" id="transaction-remarks" rows="2"></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary">Save Transaction</button>
+                        <button type="button" class="btn btn--secondary" id="cancel-transaction">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>My Profile</h3>
+                <button class="modal-close" id="close-profile-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-control" id="profile-name" readonly="">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="profile-email" readonly="">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role</label>
+                    <input type="text" class="form-control" id="profile-role" readonly="">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone</label>
+                    <input type="tel" class="form-control" id="profile-phone" readonly="">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add/Edit Company Modal -->
+    <div id="company-modal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 id="company-modal-title">Add New Company</h3>
+                <button class="modal-close" id="close-company-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="company-form">
+                    <input type="hidden" id="edit-company-id" value="">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Company Name *</label>
+                            <input type="text" class="form-control" id="company-modal-name" required="">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">GSTIN *</label>
+                            <input type="text" class="form-control" id="company-modal-gstin" maxlength="15" required="">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">PAN Number *</label>
+                            <input type="text" class="form-control" id="company-modal-pan" maxlength="10" required="">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Address *</label>
+                        <textarea class="form-control" id="company-modal-address" rows="2" required=""></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">City *</label>
+                            <input type="text" class="form-control" id="company-modal-city" required="">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">State *</label>
+                            <select class="form-control" id="company-modal-state" required="">
+                                <option value="">Select State</option>
+                                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                                <option value="Assam">Assam</option>
+                                <option value="Bihar">Bihar</option>
+                                <option value="Chhattisgarh">Chhattisgarh</option>
+                                <option value="Goa">Goa</option>
+                                <option value="Gujarat">Gujarat</option>
+                                <option value="Haryana">Haryana</option>
+                                <option value="Himachal Pradesh">Himachal Pradesh</option>
+                                <option value="Jharkhand">Jharkhand</option>
+                                <option value="Karnataka">Karnataka</option>
+                                <option value="Kerala">Kerala</option>
+                                <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                <option value="Maharashtra">Maharashtra</option>
+                                <option value="Manipur">Manipur</option>
+                                <option value="Meghalaya">Meghalaya</option>
+                                <option value="Mizoram">Mizoram</option>
+                                <option value="Nagaland">Nagaland</option>
+                                <option value="Odisha">Odisha</option>
+                                <option value="Punjab">Punjab</option>
+                                <option value="Rajasthan">Rajasthan</option>
+                                <option value="Sikkim">Sikkim</option>
+                                <option value="Tamil Nadu">Tamil Nadu</option>
+                                <option value="Telangana">Telangana</option>
+                                <option value="Tripura">Tripura</option>
+                                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                <option value="Uttarakhand">Uttarakhand</option>
+                                <option value="West Bengal">West Bengal</option>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Puducherry">Puducherry</option>
+                                <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                                <option value="Ladakh">Ladakh</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pincode *</label>
+                            <input type="text" class="form-control" id="company-modal-pincode" maxlength="6" required="">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Contact Number</label>
+                            <input type="tel" class="form-control" id="company-modal-contact">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="company-modal-email">
+                        </div>
+                    </div>
+
+                    <div class="form-section-title">Bank Details</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Bank Name</label>
+                            <input type="text" class="form-control" id="company-modal-bank">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Account Number</label>
+                            <input type="text" class="form-control" id="company-modal-account">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">IFSC Code</label>
+                            <input type="text" class="form-control" id="company-modal-ifsc">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Logo URL (optional)</label>
+                            <input type="text" class="form-control" id="company-modal-logo">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Financial Year</label>
+                            <select class="form-control" id="company-modal-fy">
+                                <option value="2024-25">2024-25</option>
+                                <option value="2025-26" selected="">2025-26</option>
+                                <option value="2026-27">2026-27</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary">Save Company</button>
+                        <button type="button" class="btn btn--secondary" id="cancel-company-form">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Management Modal -->
+    <div id="user-modal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 id="user-modal-title">Add New User</h3>
+                <button class="modal-close" id="close-user-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="user-form">
+                    <input type="hidden" id="edit-user-id" value="">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="user-name" required="">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="user-email" required="">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="user-phone" maxlength="10" placeholder="10-digit number">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Role *</label>
+                            <select class="form-control" id="user-role" required="">
+                                <option value="">Select Role</option>
+                                <option value="super_admin">Super Admin</option>
+                                <option value="company_admin">Company Admin</option>
+                                <option value="manager">Manager</option>
+                                <option value="accountant">Accountant</option>
+                                <option value="viewer">Viewer</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row" id="password-fields">
+                        <div class="form-group">
+                            <label class="form-label">Password *</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" class="form-control" id="user-password" minlength="6">
+                                <button type="button" class="password-toggle" id="user-password-toggle">👁️</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Confirm Password *</label>
+                            <input type="password" class="form-control" id="user-confirm-password" minlength="6">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Assign Companies *</label>
+                        <div id="user-companies-checkboxes" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-8); margin-top: var(--space-8);">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: var(--space-8);">
+                            <input type="checkbox" id="user-active" checked=""> Active
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary" id="save-user-btn">Create User</button>
+                        <button type="button" class="btn btn--secondary" id="cancel-user-form">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="password-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Change Password</h3>
+                <button class="modal-close" id="close-password-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="change-password-form">
+                    <div class="form-group">
+                        <label class="form-label">Current Password</label>
+                        <input type="password" class="form-control" id="current-password" required="">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">New Password</label>
+                        <input type="password" class="form-control" id="new-password" required="" minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm New Password</label>
+                        <input type="password" class="form-control" id="confirm-password" required="" minlength="6">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary">Change Password</button>
+                        <button type="button" class="btn btn--secondary" id="cancel-password-change">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- WhatsApp Modal -->
+    <div id="whatsapp-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Send Invoice via WhatsApp</h3>
+                <button class="modal-close" id="close-whatsapp-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="invoice-preview" style="background: var(--color-bg-1); padding: var(--space-16); border-radius: var(--radius-base); margin-bottom: var(--space-16);">
+                    <p><strong>Invoice:</strong> <span id="wa-invoice-no">-</span></p>
+                    <p><strong>Customer:</strong> <span id="wa-party-name">-</span></p>
+                    <p><strong>Amount:</strong> <span id="wa-amount">-</span></p>
+                    <p><strong>WhatsApp:</strong> <span id="wa-phone">-</span></p>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Message:</label>
+                    <textarea class="form-control" id="whatsapp-message" rows="12"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--secondary" id="cancel-whatsapp">Cancel</button>
+                <button type="button" class="btn btn--primary btn--whatsapp" id="send-whatsapp-btn">📱 Send via WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print Invoice Modal -->
+    <div id="print-modal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3>Invoice Preview</h3>
+                <button class="modal-close" id="close-print-modal">×</button>
+            </div>
+            <div class="modal-body" id="print-content">
+                <!-- Invoice content will be injected here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--primary" id="print-invoice-btn">🖨️ Print</button>
+                <button type="button" class="btn btn--secondary" id="close-print-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js.download"></script>
+
+</body></html>

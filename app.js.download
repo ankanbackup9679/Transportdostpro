@@ -1,0 +1,3570 @@
+// TRANSPORTER DOST PRO - Multi-Company GST Billing Software
+// In-memory data storage
+
+const appData = {
+  // NEW: Multi-company and user management
+  companies: [
+    {
+      id: 1,
+      name: 'ABC Transport Ltd',
+      gstin: '27AABCU9603R1ZV',
+      pan: 'AABCU9603R',
+      address: '123 Main Road, Andheri East, Mumbai, Maharashtra - 400069',
+      email: 'abc@transport.com',
+      contact: '9876543210',
+      bankName: 'HDFC Bank',
+      accountNumber: '50200012345678',
+      ifscCode: 'HDFC0001234',
+      logoUrl: '',
+      financialYear: '2025-26',
+      state: 'Maharashtra',
+      active: true,
+      lastInvoiceNo: 1
+    },
+    {
+      id: 2,
+      name: 'XYZ Logistics Pvt Ltd',
+      gstin: '29AABCX1234P1Z5',
+      pan: 'AABCX1234P',
+      address: '45 MG Road, Bangalore, Karnataka - 560001',
+      email: 'xyz@logistics.com',
+      contact: '9876543211',
+      bankName: 'ICICI Bank',
+      accountNumber: '00120056789012',
+      ifscCode: 'ICIC0000012',
+      logoUrl: '',
+      financialYear: '2025-26',
+      state: 'Karnataka',
+      active: true,
+      lastInvoiceNo: 0
+    },
+    {
+      id: 3,
+      name: 'Quick Cargo Services',
+      gstin: '24AAPCQ1234Q1Z6',
+      pan: 'AAPCQ1234Q',
+      address: '78 CG Road, Ahmedabad, Gujarat - 380009',
+      email: 'quick@cargo.com',
+      contact: '9876543212',
+      bankName: 'SBI',
+      accountNumber: '31234567890123',
+      ifscCode: 'SBIN0001234',
+      logoUrl: '',
+      financialYear: '2025-26',
+      state: 'Gujarat',
+      active: true,
+      lastInvoiceNo: 0
+    }
+  ],
+  users: [
+    {
+      id: 1,
+      email: 'admin@ankanbera.com',
+      password: 'Ankan@7407',
+      name: 'Super Admin',
+      role: 'super_admin',
+      phone: '7047336920',
+      active: true,
+      companies: [1, 2],
+      lastLogin: null,
+      createdDate: '2025-01-01T00:00:00',
+      createdBy: null
+    },
+    {
+      id: 2,
+      email: 'manager@abc.com',
+      password: 'manager123',
+      name: 'Ramesh Kumar',
+      role: 'manager',
+      phone: '9876501234',
+      active: true,
+      companies: [1],
+      lastLogin: '2025-11-18T10:30:00',
+      createdDate: '2025-02-01T00:00:00',
+      createdBy: 1
+    },
+    {
+      id: 3,
+      email: 'accountant@xyz.com',
+      password: 'acc123',
+      name: 'Priya Sharma',
+      role: 'accountant',
+      phone: '9876502345',
+      active: true,
+      companies: [2],
+      lastLogin: '2025-11-17T14:20:00',
+      createdDate: '2025-02-15T00:00:00',
+      createdBy: 1
+    },
+    {
+      id: 4,
+      email: 'viewer@abc.com',
+      password: 'viewer123',
+      name: 'Amit Patel',
+      role: 'viewer',
+      phone: '9876503456',
+      active: true,
+      companies: [1],
+      lastLogin: null,
+      createdDate: '2025-03-01T00:00:00',
+      createdBy: 2
+    },
+    {
+      id: 5,
+      email: 'inactive@test.com',
+      password: 'test123',
+      name: 'Inactive User',
+      role: 'viewer',
+      phone: '9876504567',
+      active: false,
+      companies: [1],
+      lastLogin: '2025-10-01T09:00:00',
+      createdDate: '2025-09-01T00:00:00',
+      createdBy: 1
+    }
+  ],
+  whatsappLog: [],
+  whatsappTemplates: {
+    invoice: 'Hello {PARTY_NAME},\n\nYour invoice from {COMPANY_NAME}\nInvoice No: {INVOICE_NO}\nDate: {INVOICE_DATE}\nAmount: ₹{AMOUNT}\n\nFor payment, use our bank details:\nAccount: {ACCOUNT_NUMBER}\nIFSC: {IFSC_CODE}\nBank: {BANK_NAME}\n\nThank you for your business!\n- {COMPANY_NAME}',
+    reminder: 'Dear {PARTY_NAME},\n\nYour payment of ₹{AMOUNT} for invoice {INVOICE_NO} is pending.\n\nPlease pay at your earliest convenience.\n\nThank you!\n- {COMPANY_NAME}'
+  },
+  currentUser: null,
+  currentCompany: null,
+  settings: { // Legacy - will be company-specific
+    companyName: 'Transporter Dost',
+    gstin: '27AABCT1234P1Z5',
+    pan: 'AABCT1234P',
+    address: 'Transport Nagar, Andheri East\nMumbai - 400069',
+    state: 'Maharashtra',
+    bankName: 'HDFC Bank',
+    accountNo: '50200012345678',
+    ifsc: 'HDFC0001234',
+    logoUrl: '',
+    financialYear: '2025-26',
+    lastInvoiceNo: 0
+  },
+  parties: [ // All parties now have companyId
+    {
+      id: 1,
+      companyId: 1,
+      name: 'ABC Logistics Ltd',
+      gstin: '27AABCU9603R1ZV',
+      pan: 'AABCU9603R',
+      address: '123 Main Road, Andheri East',
+      city: 'Mumbai',
+      state: 'Maharashtra',
+      pincode: '400069',
+      contact: '9876543210',
+      email: 'abc@logistics.com',
+      whatsappNumber: '+919876543210'
+    },
+    {
+      id: 2,
+      companyId: 1,
+      name: 'Star Transport Co',
+      gstin: '27AABCS1234R1ZY',
+      pan: 'AABCS1234R',
+      address: '789 Western Express Highway',
+      city: 'Mumbai',
+      state: 'Maharashtra',
+      pincode: '400053',
+      contact: '9876543211',
+      email: 'star@transport.com',
+      whatsappNumber: '+919876543211'
+    },
+    {
+      id: 3,
+      companyId: 1,
+      name: 'PQR Enterprises',
+      gstin: '27AABCP1234R1ZW',
+      pan: 'AABCP1234R',
+      address: '456 Link Road, Malad West',
+      city: 'Mumbai',
+      state: 'Maharashtra',
+      pincode: '400064',
+      contact: '9876543211',
+      email: 'pqr@enterprises.com',
+      whatsappNumber: '+919876543211'
+    },
+    {
+      id: 3,
+      companyId: 1,
+      name: 'Express Freight Services',
+      gstin: '27AABCE1234R1ZZ',
+      pan: 'AABCE1234R',
+      address: '321 Eastern Express Highway',
+      city: 'Mumbai',
+      state: 'Maharashtra',
+      pincode: '400077',
+      contact: '9876543212',
+      email: 'express@freight.com',
+      whatsappNumber: '+919876543212'
+    },
+    {
+      id: 4,
+      companyId: 2,
+      name: 'Bangalore Traders',
+      gstin: '29AABCB1234P1Z7',
+      pan: 'AABCB1234P',
+      address: '123 Brigade Road',
+      city: 'Bangalore',
+      state: 'Karnataka',
+      pincode: '560025',
+      contact: '9876543213',
+      email: 'bangalore@traders.com',
+      whatsappNumber: '+919876543213'
+    },
+    {
+      id: 5,
+      companyId: 2,
+      name: 'South Cargo Ltd',
+      gstin: '29AABCSC1234P1Z8',
+      pan: 'AABCSC1234P',
+      address: '456 MG Road',
+      city: 'Bangalore',
+      state: 'Karnataka',
+      pincode: '560001',
+      contact: '9876543214',
+      email: 'south@cargo.com',
+      whatsappNumber: '+919876543214'
+    },
+    {
+      id: 6,
+      companyId: 2,
+      name: 'Express Logistics Bangalore',
+      gstin: '29AABCE1234P1Z9',
+      pan: 'AABCE1234P',
+      address: '789 Whitefield Road',
+      city: 'Bangalore',
+      state: 'Karnataka',
+      pincode: '560066',
+      contact: '9876543215',
+      email: 'express@bangalore.com',
+      whatsappNumber: '+919876543215'
+    },
+    {
+      id: 7,
+      companyId: 3,
+      name: 'Gujarat Transport',
+      gstin: '24AABCG1234Q1Z9',
+      pan: 'AABCG1234Q',
+      address: '234 Relief Road',
+      city: 'Ahmedabad',
+      state: 'Gujarat',
+      pincode: '380001',
+      contact: '9876543216',
+      email: 'gujarat@transport.com',
+      whatsappNumber: '+919876543216'
+    },
+    {
+      id: 8,
+      companyId: 3,
+      name: 'Ahmedabad Freight',
+      gstin: '24AABCA1234Q1ZA',
+      pan: 'AABCA1234Q',
+      address: '567 Ashram Road',
+      city: 'Ahmedabad',
+      state: 'Gujarat',
+      pincode: '380009',
+      contact: '9876543217',
+      email: 'ahmedabad@freight.com',
+      whatsappNumber: '+919876543217'
+    },
+    {
+      id: 9,
+      companyId: 3,
+      name: 'Quick Movers Gujarat',
+      gstin: '24AABCQ1234Q1ZB',
+      pan: 'AABCQ1234Q',
+      address: '890 SG Highway',
+      city: 'Ahmedabad',
+      state: 'Gujarat',
+      pincode: '380015',
+      contact: '9876543218',
+      email: 'quick@gujarat.com',
+      whatsappNumber: '+919876543218'
+    }
+  ],
+  items: [ // All items now have companyId
+    {
+      id: 1,
+      companyId: 1,
+      name: 'Freight Charges - Full Truck Load',
+      description: 'Transport service for full truck load',
+      hsn: '996791',
+      uom: 'Service',
+      gstRate: 18,
+      baseRate: 15000
+    },
+    {
+      id: 2,
+      companyId: 1,
+      name: 'Loading and Unloading Charges',
+      description: 'Labour charges for loading/unloading',
+      hsn: '996792',
+      uom: 'Service',
+      gstRate: 18,
+      baseRate: 2000
+    },
+    {
+      id: 3,
+      companyId: 1,
+      name: 'Packing Charges',
+      description: 'Material packing charges',
+      hsn: '996793',
+      uom: 'Service',
+      gstRate: 18,
+      baseRate: 1500
+    },
+    {
+      id: 4,
+      companyId: 2,
+      name: 'Part Load Transport',
+      description: 'Labour charges for loading/unloading',
+      hsn: '996792',
+      uom: 'Service',
+      gstRate: 18,
+      baseRate: 8000
+    },
+    {
+      id: 5,
+      companyId: 2,
+      name: 'Express Delivery Service',
+      description: 'Same-day express delivery',
+      hsn: '996791',
+      uom: 'Service',
+      gstRate: 18,
+      baseRate: 12000
+    },
+    {
+      id: 6,
+      companyId: 2,
+      name: 'Storage Charges',
+      description: 'Warehouse storage per day',
+      hsn: '996794',
+      uom: 'Day',
+      gstRate: 18,
+      baseRate: 500
+    },
+    {
+      id: 7,
+      companyId: 3,
+      name: 'Part Load Transport',
+      description: 'Transport service for part load',
+      hsn: '996791',
+      uom: 'Service',
+      gstRate: 18,
+      baseRate: 8000
+    }
+  ],
+  vehicles: [ // All vehicles now have companyId
+    {
+      id: 1,
+      companyId: 1,
+      vehicleNo: 'MH01AB1234',
+      driverName: 'Rajesh Kumar',
+      driverContact: '9876501234',
+      regDate: '2020-05-15'
+    },
+    {
+      id: 2,
+      companyId: 1,
+      vehicleNo: 'MH02CD5678',
+      driverName: 'Suresh Patil',
+      driverContact: '9876502345',
+      regDate: '2021-03-20'
+    },
+    {
+      id: 3,
+      companyId: 2,
+      vehicleNo: 'KA03EF9012',
+      driverName: 'Kumar Swamy',
+      driverContact: '9876503456',
+      regDate: '2022-01-10'
+    },
+    {
+      id: 4,
+      companyId: 2,
+      vehicleNo: 'KA04GH3456',
+      driverName: 'Suresh Patil',
+      driverContact: '9876502345',
+      driverName: 'Ravi Kumar',
+      driverContact: '9876504567',
+      regDate: '2022-06-15'
+    },
+    {
+      id: 5,
+      companyId: 3,
+      vehicleNo: 'GJ05IJ7890',
+      driverName: 'Jayesh Patel',
+      driverContact: '9876505678',
+      regDate: '2023-02-20'
+    },
+    {
+      id: 6,
+      companyId: 3,
+      vehicleNo: 'GJ06KL1234',
+      driverName: 'Mukesh Shah',
+      driverContact: '9876506789',
+      regDate: '2023-08-10'
+    }
+  ],
+  invoices: [],
+  purchases: [],
+  ledger: [],
+  gstFilings: [
+    { month: '2025-10', gstr1DueDate: '2025-11-11', gstr1Status: 'filed', gstr3bDueDate: '2025-11-20', gstr3bStatus: 'filed' },
+    { month: '2025-11', gstr1DueDate: '2025-12-11', gstr1Status: 'pending', gstr3bDueDate: '2025-12-20', gstr3bStatus: 'pending' },
+    { month: '2025-12', gstr1DueDate: '2026-01-11', gstr1Status: 'pending', gstr3bDueDate: '2026-01-20', gstr3bStatus: 'pending' }
+  ]
+};
+
+// Add sample invoices for companies
+appData.invoices.push({
+  companyId: 1,
+  invoiceNo: 'INV/2025-26/0001',
+  date: '2025-11-01',
+  billToParty: 1,
+  shipToParty: 1,
+  items: [{ itemId: 1, qty: 1, rate: 15000, amount: 15000 }],
+  vehicleId: 1,
+  vehicleNo: 'MH01AB1234',
+  fromLocation: 'Mumbai',
+  toLocation: 'Pune',
+  gstRate: 18,
+  reverseCharge: false,
+  taxableAmount: 15000,
+  cgst: 1350,
+  sgst: 1350,
+  igst: 0,
+  total: 17700
+});
+
+appData.invoices.push({
+  companyId: 1,
+  invoiceNo: 'INV/2025-26/0002',
+  date: '2025-11-15',
+  billToParty: 2,
+  shipToParty: 2,
+  items: [{ itemId: 2, qty: 1, rate: 2000, amount: 2000 }],
+  vehicleId: 2,
+  vehicleNo: 'MH02CD5678',
+  fromLocation: 'Mumbai',
+  toLocation: 'Nashik',
+  gstRate: 18,
+  reverseCharge: false,
+  taxableAmount: 2000,
+  cgst: 180,
+  sgst: 180,
+  igst: 0,
+  total: 2360
+});
+
+appData.companies[0].lastInvoiceNo = 2;
+
+// Authentication & Session Management
+function checkAuthentication() {
+  if (!appData.currentUser) {
+    showLoginScreen();
+    return false;
+  }
+  if (!appData.currentCompany) {
+    showCompanySelector();
+    return false;
+  }
+  return true;
+}
+
+function showLoginScreen() {
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('company-selector-screen').style.display = 'none';
+  document.getElementById('app-container').style.display = 'none';
+}
+
+function showCompanySelector() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('company-selector-screen').style.display = 'block';
+  document.getElementById('app-container').style.display = 'none';
+  loadCompanySelector();
+}
+
+function showMainApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('company-selector-screen').style.display = 'none';
+  document.getElementById('app-container').style.display = 'block';
+  document.getElementById('app-header').style.display = 'flex';
+  
+  // Show/hide mobile navigation
+  if (window.innerWidth <= 768) {
+    document.getElementById('hamburger-menu').style.display = 'flex';
+    document.getElementById('bottom-nav').style.display = 'flex';
+  }
+  
+  updateAppHeader();
+  loadCompanyData();
+  loadDashboard();
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+  
+  if (password.length < 6) {
+    showToast('Password must be at least 6 characters', 'error');
+    return;
+  }
+  
+  const user = appData.users.find(u => u.email === email && u.password === password);
+  
+  if (!user) {
+    showToast('Invalid email or password', 'error');
+    return;
+  }
+  
+  if (!user.active) {
+    showToast('Your account has been deactivated. Please contact administrator.', 'error');
+    return;
+  }
+  
+  // Update last login
+  user.lastLogin = new Date().toISOString();
+  
+  appData.currentUser = {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    phone: user.phone,
+    companies: user.companies
+  };
+  
+  showToast('Login successful!', 'success');
+  showCompanySelector();
+}
+
+function loadCompanySelector() {
+  const grid = document.getElementById('company-grid');
+  const userCompanies = appData.companies.filter(c => 
+    appData.currentUser.companies.includes(c.id) && c.active
+  );
+  
+  grid.innerHTML = userCompanies.map(company => `
+    <div class="company-card" onclick="selectCompany(${company.id})">
+      <div class="company-logo">${company.name.charAt(0)}</div>
+      <div class="company-card-name">${company.name}</div>
+      <div class="company-card-gstin">GSTIN: ${company.gstin}</div>
+      <div class="company-card-access">Last accessed: Recently</div>
+    </div>
+  `).join('');
+}
+
+function selectCompany(companyId) {
+  const company = appData.companies.find(c => c.id === companyId);
+  if (!company) return;
+  
+  appData.currentCompany = company;
+  
+  // Copy company settings to legacy settings object for compatibility
+  appData.settings = {
+    companyName: company.name,
+    gstin: company.gstin,
+    pan: company.pan,
+    address: company.address,
+    state: company.state,
+    bankName: company.bankName,
+    accountNo: company.accountNumber,
+    ifsc: company.ifscCode,
+    logoUrl: company.logoUrl,
+    financialYear: company.financialYear,
+    lastInvoiceNo: company.lastInvoiceNo
+  };
+  
+  showMainApp();
+}
+
+function updateAppHeader() {
+  document.getElementById('header-company-name').textContent = appData.currentCompany.name;
+  document.getElementById('currentUserName').textContent = appData.currentUser.name;
+  
+  const initials = appData.currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+  document.getElementById('user-avatar').textContent = initials;
+  
+  document.getElementById('dropdownUserName').textContent = appData.currentUser.name;
+  document.getElementById('dropdownUserEmail').textContent = appData.currentUser.email;
+  
+  renderCompanyDropdown();
+  
+  // Show/hide super admin features
+  const companyMgmt = document.getElementById('company-management-card');
+  if (companyMgmt) {
+    companyMgmt.style.display = appData.currentUser.role === 'super_admin' ? 'block' : 'none';
+  }
+  
+  // Apply role-based menu visibility
+  applyRoleBasedAccess();
+  
+  // Show/hide Manage Companies menu for super admin
+  const manageCompaniesNav = document.getElementById('manage-companies-nav');
+  if (manageCompaniesNav) {
+    manageCompaniesNav.style.display = appData.currentUser.role === 'super_admin' ? 'flex' : 'none';
+  }
+  
+  // Show/hide User Management menu for super admin and company admin
+  const userManagementNav = document.getElementById('user-management-nav');
+  if (userManagementNav) {
+    const canManageUsers = appData.currentUser.role === 'super_admin' || appData.currentUser.role === 'company_admin';
+    userManagementNav.style.display = canManageUsers ? 'flex' : 'none';
+  }
+}
+
+// Toggle profile dropdown
+function toggleProfileDropdown() {
+  const menu = document.getElementById('profileMenu');
+  const isVisible = menu.style.display === 'block';
+  
+  // Close all dropdowns first
+  closeAllDropdowns();
+  
+  if (!isVisible) {
+    menu.style.display = 'block';
+    
+    // Update user info
+    if (appData.currentUser) {
+      document.getElementById('dropdownUserName').textContent = appData.currentUser.name;
+      document.getElementById('dropdownUserEmail').textContent = appData.currentUser.email;
+      document.getElementById('currentUserName').textContent = appData.currentUser.name;
+    }
+  }
+}
+
+// Open profile modal
+function openProfile() {
+  closeAllDropdowns();
+  showProfileModal();
+}
+
+// Open settings
+function openSettings() {
+  closeAllDropdowns();
+  showPage('settings');
+}
+
+// Logout function
+function logout() {
+  if (confirm('Are you sure you want to logout?')) {
+    // Clear session
+    appData.currentUser = null;
+    appData.currentCompany = null;
+    
+    showToast('Logged out successfully');
+    showLoginScreen();
+  }
+}
+
+// Toggle company dropdown
+function toggleCompanyDropdown() {
+  const menu = document.getElementById('companyMenu');
+  const isVisible = menu.style.display === 'block';
+  
+  // Close all dropdowns first
+  closeAllDropdowns();
+  
+  if (!isVisible) {
+    // Render company list
+    renderCompanyDropdown();
+    menu.style.display = 'block';
+  }
+}
+
+// Render companies in dropdown
+function renderCompanyDropdown() {
+  const container = document.getElementById('companyListDropdown');
+  container.innerHTML = '';
+  
+  // Get user's accessible companies
+  let accessibleCompanies = appData.companies.filter(c => c.active);
+  
+  if (appData.currentUser.role !== 'super_admin') {
+    accessibleCompanies = accessibleCompanies.filter(c => 
+      appData.currentUser.companies.includes(c.id)
+    );
+  }
+  
+  accessibleCompanies.forEach(company => {
+    const item = document.createElement('a');
+    item.href = '#';
+    item.className = 'dropdown-item company-item';
+    
+    // Add checkmark for current company
+    const isCurrentCompany = appData.currentCompany && appData.currentCompany.id === company.id;
+    
+    item.innerHTML = `
+      <div class="company-item-content">
+        <div class="company-item-main">
+          <strong>${company.name}</strong>
+          <small>${company.gstin}</small>
+        </div>
+        ${isCurrentCompany ? '<span class="current-badge">✓ Current</span>' : ''}
+      </div>
+    `;
+    
+    item.onclick = (e) => {
+      e.preventDefault();
+      if (!isCurrentCompany) {
+        switchToCompany(company.id);
+      }
+      closeAllDropdowns();
+    };
+    
+    container.appendChild(item);
+  });
+}
+
+// Switch to different company
+function switchToCompany(companyId) {
+  const company = appData.companies.find(c => c.id === companyId);
+  
+  if (company) {
+    // Update current company
+    selectCompany(companyId);
+    
+    showToast(`✓ Switched to ${company.name}`, 'success');
+  }
+}
+
+// Close all dropdowns
+function closeAllDropdowns() {
+  const profileMenu = document.getElementById('profileMenu');
+  const companyMenu = document.getElementById('companyMenu');
+  
+  if (profileMenu) profileMenu.style.display = 'none';
+  if (companyMenu) companyMenu.style.display = 'none';
+}
+
+// Show notifications (placeholder)
+function showNotifications() {
+  showToast('Notifications feature coming soon!', 'info');
+}
+
+
+
+function loadCompanyData() {
+  // Filter all data by current company
+  // This ensures only current company's data is visible
+  const companyId = appData.currentCompany.id;
+  
+  // Update settings from current company
+  appData.settings.lastInvoiceNo = appData.currentCompany.lastInvoiceNo;
+}
+
+function getFilteredParties() {
+  return appData.parties.filter(p => p.companyId === appData.currentCompany.id);
+}
+
+function getFilteredItems() {
+  return appData.items.filter(i => i.companyId === appData.currentCompany.id);
+}
+
+function getFilteredVehicles() {
+  return appData.vehicles.filter(v => v.companyId === appData.currentCompany.id);
+}
+
+function getFilteredInvoices() {
+  return appData.invoices.filter(inv => inv.companyId === appData.currentCompany.id);
+}
+
+function getFilteredPurchases() {
+  return appData.purchases.filter(p => p.companyId === appData.currentCompany.id);
+}
+
+function applyRoleBasedAccess() {
+  const role = appData.currentUser.role;
+  const menuItems = {
+    'viewer': ['dashboard', 'invoice', 'gst-master', 'ledger'],
+    'accountant': ['dashboard', 'invoice', 'gst-master', 'ledger', 'whatsapp-log'],
+    'manager': ['dashboard', 'invoice', 'purchase', 'master', 'item-master', 'vehicle-master', 'party-master', 'gst-master', 'ledger', 'whatsapp-log', 'settings'],
+    'company_admin': ['dashboard', 'invoice', 'purchase', 'master', 'item-master', 'vehicle-master', 'party-master', 'gst-master', 'ledger', 'whatsapp-log', 'settings', 'user-management'],
+    'super_admin': ['dashboard', 'manage-companies', 'user-management', 'invoice', 'purchase', 'master', 'item-master', 'vehicle-master', 'party-master', 'gst-master', 'ledger', 'whatsapp-log', 'settings']
+  };
+  
+  const allowedPages = menuItems[role] || [];
+  
+  document.querySelectorAll('.nav-item, .submenu-item').forEach(item => {
+    const page = item.getAttribute('data-page');
+    if (page && !allowedPages.includes(page)) {
+      item.style.display = 'none';
+    } else {
+      item.style.display = '';
+    }
+  });
+  
+  // Update bottom nav for mobile
+  if (role === 'viewer' || role === 'accountant') {
+    const purchaseNav = document.querySelector('.bottom-nav-item[data-page="purchase"]');
+    if (purchaseNav) purchaseNav.style.display = 'none';
+  }
+}
+
+// Manage Companies Functions
+function loadManageCompanies() {
+  const tbody = document.getElementById('companies-list-table');
+  
+  tbody.innerHTML = appData.companies.map(company => `
+    <tr>
+      <td>${company.name}</td>
+      <td>${company.gstin}</td>
+      <td>${company.state}</td>
+      <td><span class="status status--${company.active ? 'success' : 'error'}">${company.active ? 'Active' : 'Inactive'}</span></td>
+      <td>
+        <button class="btn btn--sm btn--secondary action-btn" onclick="editCompanyModal(${company.id})">Edit</button>
+        <button class="btn btn--sm btn--${company.active ? 'danger' : 'primary'} action-btn" onclick="toggleCompanyStatus(${company.id})">${company.active ? 'Deactivate' : 'Activate'}</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function showAddCompanyModal() {
+  document.getElementById('edit-company-id').value = '';
+  document.getElementById('company-modal-title').textContent = 'Add New Company';
+  document.getElementById('company-form').reset();
+  document.getElementById('company-modal-fy').value = '2025-26';
+  document.getElementById('company-modal').classList.add('show');
+}
+
+function editCompanyModal(companyId) {
+  const company = appData.companies.find(c => c.id === companyId);
+  if (!company) return;
+  
+  document.getElementById('edit-company-id').value = company.id;
+  document.getElementById('company-modal-title').textContent = 'Edit Company';
+  document.getElementById('company-modal-name').value = company.name;
+  document.getElementById('company-modal-gstin').value = company.gstin;
+  document.getElementById('company-modal-pan').value = company.pan;
+  document.getElementById('company-modal-address').value = company.address.split(',')[0] || company.address;
+  document.getElementById('company-modal-city').value = company.city || '';
+  document.getElementById('company-modal-state').value = company.state;
+  document.getElementById('company-modal-pincode').value = company.pincode || '';
+  document.getElementById('company-modal-contact').value = company.contact || '';
+  document.getElementById('company-modal-email').value = company.email || '';
+  document.getElementById('company-modal-bank').value = company.bankName || '';
+  document.getElementById('company-modal-account').value = company.accountNumber || '';
+  document.getElementById('company-modal-ifsc').value = company.ifscCode || '';
+  document.getElementById('company-modal-logo').value = company.logoUrl || '';
+  document.getElementById('company-modal-fy').value = company.financialYear || '2025-26';
+  
+  document.getElementById('company-modal').classList.add('show');
+}
+
+function saveCompanyForm(e) {
+  e.preventDefault();
+  
+  const editId = document.getElementById('edit-company-id').value;
+  const name = document.getElementById('company-modal-name').value;
+  const gstin = document.getElementById('company-modal-gstin').value;
+  const pan = document.getElementById('company-modal-pan').value;
+  const addressLine = document.getElementById('company-modal-address').value;
+  const city = document.getElementById('company-modal-city').value;
+  const state = document.getElementById('company-modal-state').value;
+  const pincode = document.getElementById('company-modal-pincode').value;
+  const contact = document.getElementById('company-modal-contact').value;
+  const email = document.getElementById('company-modal-email').value;
+  const bankName = document.getElementById('company-modal-bank').value;
+  const accountNumber = document.getElementById('company-modal-account').value;
+  const ifscCode = document.getElementById('company-modal-ifsc').value;
+  const logoUrl = document.getElementById('company-modal-logo').value;
+  const financialYear = document.getElementById('company-modal-fy').value;
+  
+  const address = `${addressLine}, ${city}, ${state} - ${pincode}`;
+  
+  const companyData = {
+    name,
+    gstin,
+    pan,
+    address,
+    city,
+    state,
+    pincode,
+    contact,
+    email,
+    bankName,
+    accountNumber,
+    ifscCode,
+    logoUrl,
+    financialYear,
+    active: true
+  };
+  
+  if (editId) {
+    // Update existing company
+    const company = appData.companies.find(c => c.id === parseInt(editId));
+    if (company) {
+      Object.assign(company, companyData);
+      showToast('Company updated successfully!');
+    }
+  } else {
+    // Add new company
+    const newId = Math.max(...appData.companies.map(c => c.id), 0) + 1;
+    appData.companies.push({
+      id: newId,
+      ...companyData,
+      lastInvoiceNo: 0,
+      createdDate: new Date().toISOString().split('T')[0]
+    });
+    showToast('Company added successfully!');
+  }
+  
+  document.getElementById('company-modal').classList.remove('show');
+  loadManageCompanies();
+  loadCompanySwitcherDropdown();
+}
+
+function toggleCompanyStatus(companyId) {
+  const company = appData.companies.find(c => c.id === companyId);
+  if (!company) return;
+  
+  const action = company.active ? 'deactivate' : 'activate';
+  if (!confirm(`Are you sure you want to ${action} ${company.name}?`)) return;
+  
+  company.active = !company.active;
+  showToast(`Company ${company.active ? 'activated' : 'deactivated'} successfully`);
+  loadManageCompanies();
+  loadCompanySwitcherDropdown();
+}
+
+function applyRoleBasedAccess_OLD() {
+  const role = appData.currentUser.role;
+  const menuItems = {
+    'viewer': ['dashboard', 'invoice', 'gst-master', 'ledger'],
+    'accountant': ['dashboard', 'invoice', 'gst-master', 'ledger', 'whatsapp-log'],
+    'manager': ['dashboard', 'invoice', 'purchase', 'master', 'item-master', 'vehicle-master', 'party-master', 'gst-master', 'ledger', 'whatsapp-log', 'settings'],
+    'company_admin': ['dashboard', 'invoice', 'purchase', 'master', 'item-master', 'vehicle-master', 'party-master', 'gst-master', 'ledger', 'whatsapp-log', 'settings'],
+    'super_admin': ['dashboard', 'invoice', 'purchase', 'master', 'item-master', 'vehicle-master', 'party-master', 'gst-master', 'ledger', 'whatsapp-log', 'settings']
+  };
+  
+  const allowedPages = menuItems[role] || [];
+  
+  document.querySelectorAll('.nav-item, .submenu-item').forEach(item => {
+    const page = item.getAttribute('data-page');
+    if (page && !allowedPages.includes(page)) {
+      item.style.display = 'none';
+    } else {
+      item.style.display = '';
+    }
+  });
+  
+  // Update bottom nav for mobile
+  if (role === 'viewer' || role === 'accountant') {
+    const purchaseNav = document.querySelector('.bottom-nav-item[data-page="purchase"]');
+    if (purchaseNav) purchaseNav.style.display = 'none';
+  }
+}
+
+
+
+// Utility Functions
+function showToast(message, type = 'success') {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.className = `toast show ${type}`;
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 3000);
+}
+
+function formatCurrency(amount) {
+  return '₹' + parseFloat(amount).toFixed(2);
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('en-IN');
+}
+
+function getTodayDate() {
+  const today = new Date();
+  return today.toISOString().split('T')[0];
+}
+
+function getPartyById(id) {
+  return appData.parties.find(p => p.id === parseInt(id));
+}
+
+function getItemById(id) {
+  return appData.items.find(i => i.id === parseInt(id));
+}
+
+function getVehicleById(id) {
+  return appData.vehicles.find(v => v.id === parseInt(id));
+}
+
+// Navigation
+function initNavigation() {
+  const navItems = document.querySelectorAll('.nav-item, .submenu-item');
+  navItems.forEach(item => {
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+      const page = item.getAttribute('data-page');
+      if (page) {
+        if (checkAuthentication()) {
+          showPage(page);
+        }
+        // Update active state
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        if (item.classList.contains('submenu-item')) {
+          item.closest('.nav-item-group').querySelector('.nav-item').classList.add('active');
+        } else {
+          item.classList.add('active');
+        }
+      }
+    });
+  });
+}
+
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+  const targetPage = document.getElementById(pageId);
+  if (targetPage) {
+    targetPage.classList.add('active');
+    // Refresh page data
+    switch(pageId) {
+      case 'dashboard':
+        loadDashboard();
+        break;
+      case 'invoice':
+        loadInvoicePage();
+        break;
+      case 'purchase':
+        loadPurchasePage();
+        break;
+      case 'item-master':
+        loadItemMaster();
+        break;
+      case 'vehicle-master':
+        loadVehicleMaster();
+        break;
+      case 'party-master':
+        loadPartyMaster();
+        break;
+      case 'gst-master':
+        loadGSTMaster();
+        break;
+      case 'ledger':
+        loadLedger();
+        break;
+      case 'settings':
+        loadSettings();
+        break;
+      case 'manage-companies':
+        loadManageCompanies();
+        break;
+      case 'user-management':
+        loadUserManagement();
+        break;
+      case 'whatsapp-log':
+        loadWhatsAppLog();
+        break;
+    }
+  }
+}
+
+// Dashboard
+function loadDashboard() {
+  if (!checkAuthentication()) return;
+  
+  // Check GST filing alerts
+  checkGSTAlerts();
+  
+  const invoices = getFilteredInvoices();
+  
+  // Update KPIs
+  document.getElementById('kpi-total-invoices').textContent = invoices.length;
+  
+  const currentMonth = new Date().getMonth();
+  const currentYear = new Date().getFullYear();
+  const monthlyRevenue = invoices
+    .filter(inv => {
+      const invDate = new Date(inv.date);
+      return invDate.getMonth() === currentMonth && invDate.getFullYear() === currentYear;
+    })
+    .reduce((sum, inv) => sum + inv.total, 0);
+  document.getElementById('kpi-monthly-revenue').textContent = formatCurrency(monthlyRevenue);
+  
+  // Pending payments (simplified - showing total of all invoices)
+  const totalPending = invoices.reduce((sum, inv) => sum + inv.total, 0);
+  const totalPaid = appData.ledger
+    .filter(l => l.type === 'party' && l.transType === 'credit')
+    .reduce((sum, l) => sum + l.amount, 0);
+  document.getElementById('kpi-pending-payments').textContent = formatCurrency(totalPending - totalPaid);
+  
+  const pendingFilings = appData.gstFilings.filter(f => f.gstr1Status === 'pending' || f.gstr3bStatus === 'pending').length;
+  document.getElementById('kpi-gst-status').textContent = pendingFilings === 0 ? 'Up to Date' : `${pendingFilings} Pending`;
+  
+  // Load recent invoices
+  loadRecentInvoices();
+}
+
+function checkGSTAlerts() {
+  const today = new Date();
+  const alertDiv = document.getElementById('gst-alert');
+  const alertMessage = document.getElementById('alert-message');
+  
+  for (const filing of appData.gstFilings) {
+    const gstr1Due = new Date(filing.gstr1DueDate);
+    const gstr3bDue = new Date(filing.gstr3bDueDate);
+    const daysDiff1 = Math.ceil((gstr1Due - today) / (1000 * 60 * 60 * 24));
+    const daysDiff3b = Math.ceil((gstr3bDue - today) / (1000 * 60 * 60 * 24));
+    
+    if (filing.gstr1Status === 'pending' && daysDiff1 <= 2 && daysDiff1 >= 0) {
+      alertDiv.style.display = 'block';
+      alertMessage.textContent = `GSTR-1 for ${filing.month} is due on ${formatDate(filing.gstr1DueDate)}. Please file to avoid penalties.`;
+      return;
+    }
+    
+    if (filing.gstr3bStatus === 'pending' && daysDiff3b <= 2 && daysDiff3b >= 0) {
+      alertDiv.style.display = 'block';
+      alertMessage.textContent = `GSTR-3B for ${filing.month} is due on ${formatDate(filing.gstr3bDueDate)}. Please file to avoid penalties.`;
+      return;
+    }
+  }
+  
+  alertDiv.style.display = 'none';
+}
+
+function loadRecentInvoices() {
+  const tbody = document.getElementById('recent-invoices-table');
+  const invoices = getFilteredInvoices();
+  
+  if (invoices.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No invoices found. Create your first invoice!</td></tr>';
+    return;
+  }
+  
+  const recentInvoices = invoices.slice(-10).reverse();
+  tbody.innerHTML = recentInvoices.map(inv => {
+    const party = getPartyById(inv.billToParty);
+    return `
+      <tr>
+        <td>${inv.invoiceNo}</td>
+        <td>${formatDate(inv.date)}</td>
+        <td>${party ? party.name : 'N/A'}</td>
+        <td>${formatCurrency(inv.total)}</td>
+        <td>
+          <button class="btn btn--sm btn--secondary" onclick="viewInvoice('${inv.invoiceNo}')">View</button>
+          <button class="btn btn--sm btn--secondary" onclick="editInvoice('${inv.invoiceNo}')">Edit</button>
+          <button class="btn btn--sm btn--danger" onclick="deleteInvoice('${inv.invoiceNo}')">Delete</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// Invoice Management
+function loadInvoicePage() {
+  populatePartyDropdowns();
+  populateVehicleDropdown();
+  populateItemDropdowns();
+  loadInvoiceList();
+  document.getElementById('invoice-date').value = getTodayDate();
+  generateNextInvoiceNumber();
+}
+
+function generateNextInvoiceNumber() {
+  const nextNo = appData.settings.lastInvoiceNo + 1;
+  const invoiceNo = `INV/${appData.settings.financialYear}/${String(nextNo).padStart(4, '0')}`;
+  document.getElementById('invoice-number').value = invoiceNo;
+}
+
+function populatePartyDropdowns() {
+  const billToSelect = document.getElementById('bill-to-party');
+  const shipToSelect = document.getElementById('ship-to-party');
+  
+  const parties = getFilteredParties();
+  const options = '<option value="">Select Party</option>' + 
+    parties.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  
+  billToSelect.innerHTML = options;
+  shipToSelect.innerHTML = options;
+}
+
+function populateVehicleDropdown() {
+  const vehicleSelect = document.getElementById('vehicle-select');
+  const vehicles = getFilteredVehicles();
+  vehicleSelect.innerHTML = '<option value="">Select Vehicle</option>' + 
+    vehicles.map(v => `<option value="${v.id}">${v.vehicleNo}</option>`).join('');
+}
+
+function populateItemDropdowns() {
+  // Returns filtered items for current company
+  return getFilteredItems();
+}
+
+let invoiceItems = [];
+
+function addInvoiceItem() {
+  const itemsContainer = document.getElementById('invoice-items');
+  const itemId = Date.now();
+  const items = getFilteredItems();
+  
+  const itemRow = document.createElement('div');
+  itemRow.className = 'invoice-item-row';
+  itemRow.id = `item-row-${itemId}`;
+  itemRow.innerHTML = `
+    <div class="form-group">
+      <select class="form-control item-select" data-item-id="${itemId}">
+        <option value="">Select Item</option>
+        ${items.map(i => `<option value="${i.id}">${i.name}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <input type="number" class="form-control item-qty" data-item-id="${itemId}" placeholder="Quantity" value="1" min="1">
+    </div>
+    <div class="form-group">
+      <input type="number" class="form-control item-rate" data-item-id="${itemId}" placeholder="Rate" step="0.01" readonly>
+    </div>
+    <div class="form-group">
+      <input type="text" class="form-control item-hsn" data-item-id="${itemId}" placeholder="HSN" readonly>
+    </div>
+    <div class="form-group">
+      <input type="number" class="form-control item-amount" data-item-id="${itemId}" placeholder="Amount" readonly>
+    </div>
+    <div>
+      <button type="button" class="btn btn--sm btn--danger" onclick="removeInvoiceItem(${itemId})">×</button>
+    </div>
+  `;
+  
+  itemsContainer.appendChild(itemRow);
+  
+  // Add event listeners
+  const itemSelect = itemRow.querySelector('.item-select');
+  const qtyInput = itemRow.querySelector('.item-qty');
+  
+  itemSelect.addEventListener('change', () => updateItemRow(itemId));
+  qtyInput.addEventListener('input', () => updateItemRow(itemId));
+}
+
+function updateItemRow(itemId) {
+  const itemSelect = document.querySelector(`.item-select[data-item-id="${itemId}"]`);
+  const qtyInput = document.querySelector(`.item-qty[data-item-id="${itemId}"]`);
+  const rateInput = document.querySelector(`.item-rate[data-item-id="${itemId}"]`);
+  const hsnInput = document.querySelector(`.item-hsn[data-item-id="${itemId}"]`);
+  const amountInput = document.querySelector(`.item-amount[data-item-id="${itemId}"]`);
+  
+  const selectedItemId = itemSelect.value;
+  if (!selectedItemId) return;
+  
+  const item = getItemById(selectedItemId);
+  if (!item) return;
+  
+  rateInput.value = item.baseRate;
+  hsnInput.value = item.hsn;
+  
+  const qty = parseFloat(qtyInput.value) || 0;
+  const rate = parseFloat(rateInput.value) || 0;
+  const amount = qty * rate;
+  amountInput.value = amount.toFixed(2);
+  
+  calculateInvoiceTotal();
+}
+
+function removeInvoiceItem(itemId) {
+  const itemRow = document.getElementById(`item-row-${itemId}`);
+  if (itemRow) {
+    itemRow.remove();
+    calculateInvoiceTotal();
+  }
+}
+
+function calculateInvoiceTotal() {
+  const itemRows = document.querySelectorAll('.invoice-item-row');
+  let taxableAmount = 0;
+  
+  itemRows.forEach(row => {
+    const amountInput = row.querySelector('.item-amount');
+    if (amountInput) {
+      taxableAmount += parseFloat(amountInput.value) || 0;
+    }
+  });
+  
+  const gstRate = parseFloat(document.getElementById('gst-rate').value) || 0;
+  const billToPartyId = document.getElementById('bill-to-party').value;
+  
+  let cgst = 0, sgst = 0, igst = 0;
+  
+  if (billToPartyId) {
+    const party = getPartyById(billToPartyId);
+    const isIntrastate = party && party.state === appData.settings.state;
+    
+    if (isIntrastate) {
+      cgst = (taxableAmount * gstRate) / 200;
+      sgst = (taxableAmount * gstRate) / 200;
+      document.getElementById('cgst-row').style.display = 'flex';
+      document.getElementById('sgst-row').style.display = 'flex';
+      document.getElementById('igst-row').style.display = 'none';
+    } else {
+      igst = (taxableAmount * gstRate) / 100;
+      document.getElementById('cgst-row').style.display = 'none';
+      document.getElementById('sgst-row').style.display = 'none';
+      document.getElementById('igst-row').style.display = 'flex';
+    }
+  }
+  
+  const total = taxableAmount + cgst + sgst + igst;
+  
+  document.getElementById('taxable-amount').textContent = formatCurrency(taxableAmount);
+  document.getElementById('cgst-amount').textContent = formatCurrency(cgst);
+  document.getElementById('sgst-amount').textContent = formatCurrency(sgst);
+  document.getElementById('igst-amount').textContent = formatCurrency(igst);
+  document.getElementById('total-amount').textContent = formatCurrency(total);
+}
+
+function saveInvoice(e) {
+  e.preventDefault();
+  
+  const editInvoiceNo = document.getElementById('edit-invoice-no').value;
+  const invoiceNo = document.getElementById('invoice-number').value;
+  const date = document.getElementById('invoice-date').value;
+  const billToParty = parseInt(document.getElementById('bill-to-party').value);
+  const shipToParty = parseInt(document.getElementById('ship-to-party').value);
+  const gstRate = parseFloat(document.getElementById('gst-rate').value);
+  const reverseCharge = document.getElementById('reverse-charge').checked;
+  
+  // Get vehicle
+  const manualVehicle = document.getElementById('manual-vehicle-toggle').checked;
+  let vehicleId = null;
+  let vehicleNo = '';
+  
+  if (manualVehicle) {
+    vehicleNo = document.getElementById('vehicle-manual').value;
+  } else {
+    vehicleId = parseInt(document.getElementById('vehicle-select').value) || null;
+    if (vehicleId) {
+      const vehicle = getVehicleById(vehicleId);
+      vehicleNo = vehicle ? vehicle.vehicleNo : '';
+    }
+  }
+  
+  const fromLocation = document.getElementById('from-location').value;
+  const toLocation = document.getElementById('to-location').value;
+  
+  // Get items
+  const itemRows = document.querySelectorAll('.invoice-item-row');
+  const items = [];
+  
+  itemRows.forEach(row => {
+    const itemSelect = row.querySelector('.item-select');
+    const qtyInput = row.querySelector('.item-qty');
+    const rateInput = row.querySelector('.item-rate');
+    const amountInput = row.querySelector('.item-amount');
+    
+    const itemId = parseInt(itemSelect.value);
+    if (itemId) {
+      items.push({
+        itemId: itemId,
+        qty: parseFloat(qtyInput.value),
+        rate: parseFloat(rateInput.value),
+        amount: parseFloat(amountInput.value)
+      });
+    }
+  });
+  
+  if (items.length === 0) {
+    showToast('Please add at least one item', 'error');
+    return;
+  }
+  
+  // Calculate totals
+  const taxableAmount = items.reduce((sum, item) => sum + item.amount, 0);
+  const party = getPartyById(billToParty);
+  const isIntrastate = party && party.state === appData.settings.state;
+  
+  let cgst = 0, sgst = 0, igst = 0;
+  if (isIntrastate) {
+    cgst = (taxableAmount * gstRate) / 200;
+    sgst = (taxableAmount * gstRate) / 200;
+  } else {
+    igst = (taxableAmount * gstRate) / 100;
+  }
+  
+  const total = taxableAmount + cgst + sgst + igst;
+  
+  const invoice = {
+    companyId: appData.currentCompany.id,
+    invoiceNo,
+    date,
+    billToParty,
+    shipToParty,
+    items,
+    vehicleId,
+    vehicleNo,
+    fromLocation,
+    toLocation,
+    gstRate,
+    reverseCharge,
+    taxableAmount,
+    cgst,
+    sgst,
+    igst,
+    total
+  };
+  
+  if (editInvoiceNo) {
+    // Update existing invoice
+    const index = appData.invoices.findIndex(inv => inv.invoiceNo === editInvoiceNo);
+    if (index !== -1) {
+      appData.invoices[index] = invoice;
+      showToast('Invoice updated successfully');
+    }
+  } else {
+    // Add new invoice
+    appData.invoices.push(invoice);
+    appData.settings.lastInvoiceNo++;
+    appData.currentCompany.lastInvoiceNo++;
+    showToast('Invoice created successfully');
+  }
+  
+  clearInvoiceForm();
+  loadInvoiceList();
+  loadDashboard();
+}
+
+function clearInvoiceForm() {
+  document.getElementById('invoice-form').reset();
+  document.getElementById('edit-invoice-no').value = '';
+  document.getElementById('invoice-form-title').textContent = 'Create New Invoice';
+  document.getElementById('invoice-items').innerHTML = '';
+  document.getElementById('bill-to-details').innerHTML = '';
+  document.getElementById('ship-to-details').innerHTML = '';
+  document.getElementById('vehicle-details').innerHTML = '';
+  document.getElementById('invoice-date').value = getTodayDate();
+  generateNextInvoiceNumber();
+  calculateInvoiceTotal();
+}
+
+function loadInvoiceList() {
+  const tbody = document.getElementById('invoice-list-table');
+  const invoices = getFilteredInvoices();
+  
+  if (invoices.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No invoices found.</td></tr>';
+    return;
+  }
+  
+  const sortedInvoices = [...invoices].reverse();
+  tbody.innerHTML = sortedInvoices.map(inv => {
+    const billTo = getPartyById(inv.billToParty);
+    const shipTo = getPartyById(inv.shipToParty);
+    return `
+      <tr>
+        <td>${inv.invoiceNo}</td>
+        <td>${formatDate(inv.date)}</td>
+        <td>${billTo ? billTo.name : 'N/A'}</td>
+        <td>${shipTo ? shipTo.name : 'N/A'}</td>
+        <td>${inv.vehicleNo || 'N/A'}</td>
+        <td>${formatCurrency(inv.total)}</td>
+        <td>
+          <button class="btn btn--sm btn--secondary action-btn" onclick="viewInvoice('${inv.invoiceNo}')">View</button>
+          <button class="btn btn--sm btn--secondary action-btn" onclick="editInvoice('${inv.invoiceNo}')">Edit</button>
+          <button class="btn btn--sm btn--danger action-btn" onclick="deleteInvoice('${inv.invoiceNo}')">Delete</button>
+          <button class="btn btn--sm btn--primary action-btn" onclick="printInvoice('${inv.invoiceNo}')">Print</button>
+          <button class="btn btn--sm btn--whatsapp action-btn" onclick="sendInvoiceWhatsApp('${inv.invoiceNo}')">WhatsApp</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function editInvoice(invoiceNo) {
+  const invoice = appData.invoices.find(inv => inv.invoiceNo === invoiceNo);
+  if (!invoice) return;
+  
+  showPage('invoice');
+  
+  document.getElementById('edit-invoice-no').value = invoiceNo;
+  document.getElementById('invoice-form-title').textContent = 'Edit Invoice';
+  document.getElementById('invoice-number').value = invoice.invoiceNo;
+  document.getElementById('invoice-date').value = invoice.date;
+  document.getElementById('bill-to-party').value = invoice.billToParty;
+  document.getElementById('ship-to-party').value = invoice.shipToParty;
+  document.getElementById('gst-rate').value = invoice.gstRate;
+  document.getElementById('reverse-charge').checked = invoice.reverseCharge;
+  document.getElementById('from-location').value = invoice.fromLocation || '';
+  document.getElementById('to-location').value = invoice.toLocation || '';
+  
+  // Set vehicle
+  if (invoice.vehicleId) {
+    document.getElementById('manual-vehicle-toggle').checked = false;
+    document.getElementById('vehicle-select').value = invoice.vehicleId;
+    document.getElementById('vehicle-manual').style.display = 'none';
+    document.getElementById('vehicle-select').style.display = 'block';
+  } else if (invoice.vehicleNo) {
+    document.getElementById('manual-vehicle-toggle').checked = true;
+    document.getElementById('vehicle-manual').value = invoice.vehicleNo;
+    document.getElementById('vehicle-manual').style.display = 'block';
+    document.getElementById('vehicle-select').style.display = 'none';
+  }
+  
+  // Update party details
+  updatePartyDetails('bill-to-party');
+  updatePartyDetails('ship-to-party');
+  
+  // Add items
+  document.getElementById('invoice-items').innerHTML = '';
+  invoice.items.forEach(item => {
+    addInvoiceItem();
+    const lastRow = document.querySelector('.invoice-item-row:last-child');
+    const itemSelect = lastRow.querySelector('.item-select');
+    const qtyInput = lastRow.querySelector('.item-qty');
+    itemSelect.value = item.itemId;
+    qtyInput.value = item.qty;
+    const itemId = itemSelect.getAttribute('data-item-id');
+    updateItemRow(itemId);
+  });
+  
+  window.scrollTo(0, 0);
+}
+
+function deleteInvoice(invoiceNo) {
+  if (!confirm('Are you sure you want to delete this invoice?')) return;
+  
+  const index = appData.invoices.findIndex(inv => inv.invoiceNo === invoiceNo);
+  if (index !== -1) {
+    appData.invoices.splice(index, 1);
+    showToast('Invoice deleted successfully');
+    loadInvoiceList();
+    loadDashboard();
+  }
+}
+
+function viewInvoice(invoiceNo) {
+  printInvoice(invoiceNo);
+}
+
+function printInvoice(invoiceNo) {
+  const invoice = appData.invoices.find(inv => inv.invoiceNo === invoiceNo);
+  if (!invoice) return;
+  
+  const billTo = getPartyById(invoice.billToParty);
+  const shipTo = getPartyById(invoice.shipToParty);
+  
+  const itemsHTML = invoice.items.map((item, index) => {
+    const itemDetails = getItemById(item.itemId);
+    return `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${itemDetails ? itemDetails.name : 'N/A'}</td>
+        <td>${itemDetails ? itemDetails.hsn : ''}</td>
+        <td>${item.qty}</td>
+        <td>${itemDetails ? itemDetails.uom : ''}</td>
+        <td>${formatCurrency(item.rate)}</td>
+        <td>${formatCurrency(item.amount)}</td>
+      </tr>
+    `;
+  }).join('');
+  
+  const printContent = `
+    <div class="invoice-print">
+      <div class="print-header">
+        ${appData.settings.logoUrl ? `<img src="${appData.settings.logoUrl}" class="print-logo" alt="Logo">` : ''}
+        <div class="print-company-name">${appData.settings.companyName}</div>
+        <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+          ${appData.settings.address.replace(/\n/g, '<br>')}<br>
+          GSTIN: ${appData.settings.gstin} | PAN: ${appData.settings.pan}
+        </div>
+      </div>
+      
+      <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-16);">
+        <div><strong>Invoice No:</strong> ${invoice.invoiceNo}</div>
+        <div><strong>Date:</strong> ${formatDate(invoice.date)}</div>
+      </div>
+      
+      <div class="print-info-grid">
+        <div class="print-info-block">
+          <div class="print-info-title">Bill To</div>
+          <div>${billTo ? billTo.name : 'N/A'}</div>
+          <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+            ${billTo ? billTo.address + ', ' + billTo.city + ', ' + billTo.state + ' - ' + billTo.pincode : ''}<br>
+            GSTIN: ${billTo ? billTo.gstin : ''}
+          </div>
+        </div>
+        <div class="print-info-block">
+          <div class="print-info-title">Ship To</div>
+          <div>${shipTo ? shipTo.name : 'N/A'}</div>
+          <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+            ${shipTo ? shipTo.address + ', ' + shipTo.city + ', ' + shipTo.state + ' - ' + shipTo.pincode : ''}<br>
+            GSTIN: ${shipTo ? shipTo.gstin : ''}
+          </div>
+        </div>
+      </div>
+      
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th>Sr</th>
+            <th>Description</th>
+            <th>HSN</th>
+            <th>Qty</th>
+            <th>UOM</th>
+            <th>Rate</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${itemsHTML}
+        </tbody>
+      </table>
+      
+      <div style="margin-top: var(--space-16);">
+        <div><strong>Vehicle No:</strong> ${invoice.vehicleNo || 'N/A'}</div>
+        <div><strong>From:</strong> ${invoice.fromLocation || 'N/A'} <strong>To:</strong> ${invoice.toLocation || 'N/A'}</div>
+      </div>
+      
+      <div class="gst-summary" style="margin-top: var(--space-24);">
+        <div class="summary-row"><span>Taxable Amount:</span><span>${formatCurrency(invoice.taxableAmount)}</span></div>
+        ${invoice.cgst > 0 ? `<div class="summary-row"><span>CGST (${invoice.gstRate / 2}%):</span><span>${formatCurrency(invoice.cgst)}</span></div>` : ''}
+        ${invoice.sgst > 0 ? `<div class="summary-row"><span>SGST (${invoice.gstRate / 2}%):</span><span>${formatCurrency(invoice.sgst)}</span></div>` : ''}
+        ${invoice.igst > 0 ? `<div class="summary-row"><span>IGST (${invoice.gstRate}%):</span><span>${formatCurrency(invoice.igst)}</span></div>` : ''}
+        <div class="summary-row total"><span>Total Amount:</span><span>${formatCurrency(invoice.total)}</span></div>
+      </div>
+      
+      <div class="print-footer">
+        <div><strong>Bank Details:</strong></div>
+        <div>Bank: ${appData.settings.bankName}, A/c: ${appData.settings.accountNo}, IFSC: ${appData.settings.ifsc}</div>
+        <div style="margin-top: var(--space-16); text-align: center;">Thank you for your business!</div>
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('print-content').innerHTML = printContent;
+  document.getElementById('print-modal').classList.add('show');
+}
+
+// WhatsApp Integration
+function sendInvoiceWhatsApp(invoiceNo) {
+  const invoice = appData.invoices.find(inv => inv.invoiceNo === invoiceNo);
+  if (!invoice) return;
+  
+  const party = getPartyById(invoice.billToParty);
+  if (!party) {
+    showToast('Party not found', 'error');
+    return;
+  }
+  
+  if (!party.whatsappNumber) {
+    showToast('WhatsApp number not found for this party. Please add in Party Master.', 'error');
+    return;
+  }
+  
+  // Populate modal
+  document.getElementById('wa-invoice-no').textContent = invoice.invoiceNo;
+  document.getElementById('wa-party-name').textContent = party.name;
+  document.getElementById('wa-amount').textContent = formatCurrency(invoice.total);
+  document.getElementById('wa-phone').textContent = party.whatsappNumber;
+  
+  // Generate message
+  const message = generateWhatsAppInvoiceMessage(invoice, party);
+  document.getElementById('whatsapp-message').value = message;
+  
+  // Store current invoice for sending
+  window.currentWhatsAppInvoice = {
+    invoiceNo: invoice.invoiceNo,
+    phone: party.whatsappNumber,
+    party: party.name
+  };
+  
+  document.getElementById('whatsapp-modal').classList.add('show');
+}
+
+function generateWhatsAppInvoiceMessage(invoice, party) {
+  const itemsList = invoice.items.map(item => {
+    const itemDetails = getItemById(item.itemId);
+    return `- ${itemDetails ? itemDetails.name : 'Item'}: ${formatCurrency(item.amount)}`;
+  }).join('\n');
+  
+  return `Hello ${party.name},
+
+Your invoice from ${appData.currentCompany.name}
+
+Invoice No: ${invoice.invoiceNo}
+Date: ${formatDate(invoice.date)}
+Amount: ${formatCurrency(invoice.total)}
+
+Invoice Details:
+${itemsList}
+
+Total Amount: ${formatCurrency(invoice.total)}
+
+Payment Details:
+Bank: ${appData.currentCompany.bankName}
+Account: ${appData.currentCompany.accountNumber}
+IFSC: ${appData.currentCompany.ifscCode}
+
+Thank you for your business!
+- ${appData.currentCompany.name}`;
+}
+
+function sendWhatsAppMessage() {
+  const data = window.currentWhatsAppInvoice;
+  if (!data) return;
+  
+  const message = document.getElementById('whatsapp-message').value;
+  const phone = data.phone.replace(/[^0-9]/g, '');
+  
+  // Open WhatsApp
+  const waLink = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  window.open(waLink, '_blank');
+  
+  // Log to WhatsApp Log
+  appData.whatsappLog.push({
+    id: appData.whatsappLog.length + 1,
+    companyId: appData.currentCompany.id,
+    invoiceNo: data.invoiceNo,
+    partyName: data.party,
+    phone: data.phone,
+    sentDate: new Date().toISOString(),
+    status: 'Sent'
+  });
+  
+  showToast('WhatsApp opened! Please send the message.', 'success');
+  document.getElementById('whatsapp-modal').classList.remove('show');
+  
+  if (document.getElementById('whatsapp-log').classList.contains('active')) {
+    loadWhatsAppLog();
+  }
+}
+
+function sendInvoiceWhatsApp_OLD(invoiceNo) {
+  const invoice = appData.invoices.find(inv => inv.invoiceNo === invoiceNo);
+  if (!invoice) return;
+  
+  const party = getPartyById(invoice.billToParty);
+  if (!party) {
+    showToast('Party not found', 'error');
+    return;
+  }
+  
+  if (!party.whatsappNumber) {
+    showToast('Please add WhatsApp number to party master first', 'error');
+    return;
+  }
+  
+  const message = generateWhatsAppMessage(invoice, party, 'invoice');
+  const phone = party.whatsappNumber.replace(/[^0-9]/g, '');
+  const encodedMessage = encodeURIComponent(message);
+  const whatsappUrl = `https://wa.me/${phone}?text=${encodedMessage}`;
+  
+  // Log WhatsApp send
+  logWhatsAppSend(invoice, party);
+  
+  // Open WhatsApp
+  window.open(whatsappUrl, '_blank');
+  
+  showToast('Opening WhatsApp...');
+}
+
+function generateWhatsAppMessage(invoice, party, type) {
+  let template = appData.whatsappTemplates[type] || appData.whatsappTemplates.invoice;
+  
+  const replacements = {
+    '{PARTY_NAME}': party.name,
+    '{COMPANY_NAME}': appData.currentCompany.name,
+    '{INVOICE_NO}': invoice.invoiceNo,
+    '{INVOICE_DATE}': formatDate(invoice.date),
+    '{AMOUNT}': invoice.total.toFixed(2),
+    '{ACCOUNT_NUMBER}': appData.currentCompany.accountNumber,
+    '{IFSC_CODE}': appData.currentCompany.ifscCode,
+    '{BANK_NAME}': appData.currentCompany.bankName
+  };
+  
+  let message = template;
+  for (const [key, value] of Object.entries(replacements)) {
+    message = message.replace(new RegExp(key, 'g'), value);
+  }
+  
+  return message;
+}
+
+function logWhatsAppSend(invoice, party) {
+  const log = {
+    id: Date.now(),
+    companyId: appData.currentCompany.id,
+    invoiceNo: invoice.invoiceNo,
+    partyName: party.name,
+    phone: party.whatsappNumber,
+    sentDate: new Date().toISOString(),
+    status: 'Sent'
+  };
+  
+  appData.whatsappLog.push(log);
+}
+
+function loadWhatsAppLog() {
+  const tbody = document.getElementById('whatsapp-log-table');
+  const logs = appData.whatsappLog.filter(l => l.companyId === appData.currentCompany.id);
+  
+  if (logs.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No WhatsApp messages sent yet</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = logs.reverse().map(log => `
+    <tr>
+      <td>${formatDate(log.sentDate.split('T')[0])} ${new Date(log.sentDate).toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit'})}</td>
+      <td>${log.invoiceNo}</td>
+      <td>${log.partyName}</td>
+      <td>${log.phone}</td>
+      <td><span class="status status--success">${log.status}</span></td>
+    </tr>
+  `).join('');
+}
+
+function sendPaymentReminder(partyId) {
+  const party = getPartyById(partyId);
+  if (!party || !party.whatsappNumber) {
+    showToast('Party WhatsApp number not found', 'error');
+    return;
+  }
+  
+  // Find pending invoices for this party
+  const pendingInvoices = getFilteredInvoices().filter(inv => inv.billToParty === partyId);
+  
+  if (pendingInvoices.length === 0) {
+    showToast('No pending invoices for this party', 'error');
+    return;
+  }
+  
+  const totalPending = pendingInvoices.reduce((sum, inv) => sum + inv.total, 0);
+  const latestInvoice = pendingInvoices[pendingInvoices.length - 1];
+  
+  let message = appData.whatsappTemplates.reminder;
+  message = message.replace('{PARTY_NAME}', party.name);
+  message = message.replace('{AMOUNT}', totalPending.toFixed(2));
+  message = message.replace('{INVOICE_NO}', latestInvoice.invoiceNo);
+  message = message.replace('{COMPANY_NAME}', appData.currentCompany.name);
+  
+  const phone = party.whatsappNumber.replace(/[^0-9]/g, '');
+  const encodedMessage = encodeURIComponent(message);
+  const whatsappUrl = `https://wa.me/${phone}?text=${encodedMessage}`;
+  
+  window.open(whatsappUrl, '_blank');
+  showToast('Opening WhatsApp for payment reminder...');
+}
+
+// Purchase Management
+function loadPurchasePage() {
+  document.getElementById('purchase-date').value = getTodayDate();
+  loadPurchaseList();
+}
+
+function savePurchase(e) {
+  e.preventDefault();
+  
+  const editId = document.getElementById('edit-purchase-id').value;
+  const date = document.getElementById('purchase-date').value;
+  const vendorName = document.getElementById('vendor-name').value;
+  const vendorGstin = document.getElementById('vendor-gstin').value;
+  const vendorAddress = document.getElementById('vendor-address').value;
+  const itemDesc = document.getElementById('purchase-item-desc').value;
+  const amount = parseFloat(document.getElementById('purchase-amount').value);
+  const gstRate = parseFloat(document.getElementById('purchase-gst-rate').value);
+  
+  const cgst = (amount * gstRate) / 200;
+  const sgst = (amount * gstRate) / 200;
+  const igst = 0; // Simplified - assuming intrastate
+  const total = amount + cgst + sgst + igst;
+  
+  const purchase = {
+    id: editId ? parseInt(editId) : Date.now(),
+    companyId: appData.currentCompany.id,
+    date,
+    vendorName,
+    vendorGstin,
+    vendorAddress,
+    itemDesc,
+    amount,
+    gstRate,
+    cgst,
+    sgst,
+    igst,
+    total
+  };
+  
+  if (editId) {
+    const index = appData.purchases.findIndex(p => p.id === parseInt(editId));
+    if (index !== -1) {
+      appData.purchases[index] = purchase;
+      showToast('Purchase updated successfully');
+    }
+  } else {
+    appData.purchases.push(purchase);
+    showToast('Purchase added successfully');
+  }
+  
+  clearPurchaseForm();
+  loadPurchaseList();
+}
+
+function clearPurchaseForm() {
+  document.getElementById('purchase-form').reset();
+  document.getElementById('edit-purchase-id').value = '';
+  document.getElementById('purchase-form-title').textContent = 'Add Purchase';
+  document.getElementById('purchase-date').value = getTodayDate();
+  calculatePurchaseTotal();
+}
+
+function loadPurchaseList() {
+  const tbody = document.getElementById('purchase-list-table');
+  const purchases = getFilteredPurchases();
+  
+  if (purchases.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No purchases found.</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = purchases.map(p => `
+    <tr>
+      <td>${formatDate(p.date)}</td>
+      <td>${p.vendorName}</td>
+      <td>${p.vendorGstin || 'N/A'}</td>
+      <td>${p.itemDesc}</td>
+      <td>${formatCurrency(p.amount)}</td>
+      <td>${formatCurrency(p.cgst + p.sgst + p.igst)}</td>
+      <td>${formatCurrency(p.total)}</td>
+      <td>
+        <button class="btn btn--sm btn--secondary action-btn" onclick="editPurchase(${p.id})">Edit</button>
+        <button class="btn btn--sm btn--danger action-btn" onclick="deletePurchase(${p.id})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function editPurchase(id) {
+  const purchase = appData.purchases.find(p => p.id === id);
+  if (!purchase) return;
+  
+  document.getElementById('edit-purchase-id').value = purchase.id;
+  document.getElementById('purchase-form-title').textContent = 'Edit Purchase';
+  document.getElementById('purchase-date').value = purchase.date;
+  document.getElementById('vendor-name').value = purchase.vendorName;
+  document.getElementById('vendor-gstin').value = purchase.vendorGstin;
+  document.getElementById('vendor-address').value = purchase.vendorAddress;
+  document.getElementById('purchase-item-desc').value = purchase.itemDesc;
+  document.getElementById('purchase-amount').value = purchase.amount;
+  document.getElementById('purchase-gst-rate').value = purchase.gstRate;
+  calculatePurchaseTotal();
+  window.scrollTo(0, 0);
+}
+
+function deletePurchase(id) {
+  if (!confirm('Are you sure you want to delete this purchase?')) return;
+  
+  const index = appData.purchases.findIndex(p => p.id === id);
+  if (index !== -1) {
+    appData.purchases.splice(index, 1);
+    showToast('Purchase deleted successfully');
+    loadPurchaseList();
+  }
+}
+
+function calculatePurchaseTotal() {
+  const amount = parseFloat(document.getElementById('purchase-amount').value) || 0;
+  const gstRate = parseFloat(document.getElementById('purchase-gst-rate').value) || 0;
+  
+  const cgst = (amount * gstRate) / 200;
+  const sgst = (amount * gstRate) / 200;
+  const total = amount + cgst + sgst;
+  
+  document.getElementById('purchase-taxable').textContent = formatCurrency(amount);
+  document.getElementById('purchase-cgst').textContent = formatCurrency(cgst);
+  document.getElementById('purchase-sgst').textContent = formatCurrency(sgst);
+  document.getElementById('purchase-total').textContent = formatCurrency(total);
+}
+
+// Item Master
+function loadItemMaster() {
+  loadItemList();
+}
+
+function saveItem(e) {
+  e.preventDefault();
+  
+  const editId = document.getElementById('edit-item-id').value;
+  const name = document.getElementById('item-name').value;
+  const description = document.getElementById('item-description').value;
+  const hsn = document.getElementById('item-hsn').value;
+  const uom = document.getElementById('item-uom').value;
+  const gstRate = parseFloat(document.getElementById('item-gst-rate').value);
+  const baseRate = parseFloat(document.getElementById('item-rate').value);
+  
+  const item = {
+    id: editId ? parseInt(editId) : Date.now(),
+    companyId: appData.currentCompany.id,
+    name,
+    description,
+    hsn,
+    uom,
+    gstRate,
+    baseRate
+  };
+  
+  if (editId) {
+    const index = appData.items.findIndex(i => i.id === parseInt(editId));
+    if (index !== -1) {
+      appData.items[index] = item;
+      showToast('Item updated successfully');
+    }
+  } else {
+    appData.items.push(item);
+    showToast('Item added successfully');
+  }
+  
+  clearItemForm();
+  loadItemList();
+}
+
+function clearItemForm() {
+  document.getElementById('item-form').reset();
+  document.getElementById('edit-item-id').value = '';
+  document.getElementById('item-form-title').textContent = 'Add Item';
+}
+
+function loadItemList() {
+  const tbody = document.getElementById('item-list-table');
+  const items = getFilteredItems();
+  
+  tbody.innerHTML = items.map(item => `
+    <tr>
+      <td>${item.name}</td>
+      <td>${item.hsn}</td>
+      <td>${item.description || 'N/A'}</td>
+      <td>${item.uom}</td>
+      <td>${item.gstRate}%</td>
+      <td>${formatCurrency(item.baseRate)}</td>
+      <td>
+        <button class="btn btn--sm btn--secondary action-btn" onclick="editItem(${item.id})">Edit</button>
+        <button class="btn btn--sm btn--danger action-btn" onclick="deleteItem(${item.id})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function editItem(id) {
+  const item = appData.items.find(i => i.id === id);
+  if (!item) return;
+  
+  document.getElementById('edit-item-id').value = item.id;
+  document.getElementById('item-form-title').textContent = 'Edit Item';
+  document.getElementById('item-name').value = item.name;
+  document.getElementById('item-description').value = item.description;
+  document.getElementById('item-hsn').value = item.hsn;
+  document.getElementById('item-uom').value = item.uom;
+  document.getElementById('item-gst-rate').value = item.gstRate;
+  document.getElementById('item-rate').value = item.baseRate;
+  window.scrollTo(0, 0);
+}
+
+function deleteItem(id) {
+  if (!confirm('Are you sure you want to delete this item?')) return;
+  
+  const index = appData.items.findIndex(i => i.id === id);
+  if (index !== -1) {
+    appData.items.splice(index, 1);
+    showToast('Item deleted successfully');
+    loadItemList();
+  }
+}
+
+// Vehicle Master
+function loadVehicleMaster() {
+  loadVehicleList();
+}
+
+function saveVehicle(e) {
+  e.preventDefault();
+  
+  const editId = document.getElementById('edit-vehicle-id').value;
+  const vehicleNo = document.getElementById('vehicle-number').value;
+  const driverName = document.getElementById('driver-name').value;
+  const driverContact = document.getElementById('driver-contact').value;
+  const regDate = document.getElementById('reg-date').value;
+  
+  const vehicle = {
+    id: editId ? parseInt(editId) : Date.now(),
+    companyId: appData.currentCompany.id,
+    vehicleNo,
+    driverName,
+    driverContact,
+    regDate
+  };
+  
+  if (editId) {
+    const index = appData.vehicles.findIndex(v => v.id === parseInt(editId));
+    if (index !== -1) {
+      appData.vehicles[index] = vehicle;
+      showToast('Vehicle updated successfully');
+    }
+  } else {
+    appData.vehicles.push(vehicle);
+    showToast('Vehicle added successfully');
+  }
+  
+  clearVehicleForm();
+  loadVehicleList();
+}
+
+function clearVehicleForm() {
+  document.getElementById('vehicle-form').reset();
+  document.getElementById('edit-vehicle-id').value = '';
+  document.getElementById('vehicle-form-title').textContent = 'Add Vehicle';
+}
+
+function loadVehicleList() {
+  const tbody = document.getElementById('vehicle-list-table');
+  const vehicles = getFilteredVehicles();
+  
+  tbody.innerHTML = vehicles.map(v => `
+    <tr>
+      <td>${v.vehicleNo}</td>
+      <td>${v.driverName}</td>
+      <td>${v.driverContact}</td>
+      <td>${formatDate(v.regDate)}</td>
+      <td>
+        <button class="btn btn--sm btn--secondary action-btn" onclick="editVehicle(${v.id})">Edit</button>
+        <button class="btn btn--sm btn--danger action-btn" onclick="deleteVehicle(${v.id})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function editVehicle(id) {
+  const vehicle = appData.vehicles.find(v => v.id === id);
+  if (!vehicle) return;
+  
+  document.getElementById('edit-vehicle-id').value = vehicle.id;
+  document.getElementById('vehicle-form-title').textContent = 'Edit Vehicle';
+  document.getElementById('vehicle-number').value = vehicle.vehicleNo;
+  document.getElementById('driver-name').value = vehicle.driverName;
+  document.getElementById('driver-contact').value = vehicle.driverContact;
+  document.getElementById('reg-date').value = vehicle.regDate;
+  window.scrollTo(0, 0);
+}
+
+function deleteVehicle(id) {
+  if (!confirm('Are you sure you want to delete this vehicle?')) return;
+  
+  const index = appData.vehicles.findIndex(v => v.id === id);
+  if (index !== -1) {
+    appData.vehicles.splice(index, 1);
+    showToast('Vehicle deleted successfully');
+    loadVehicleList();
+  }
+}
+
+// Party Master
+function loadPartyMaster() {
+  loadPartyList();
+}
+
+function saveParty(e) {
+  e.preventDefault();
+  
+  const editId = document.getElementById('edit-party-id').value;
+  const name = document.getElementById('party-name').value;
+  const gstin = document.getElementById('party-gstin').value;
+  const pan = document.getElementById('party-pan').value;
+  const address = document.getElementById('party-address').value;
+  const city = document.getElementById('party-city').value;
+  const state = document.getElementById('party-state').value;
+  const pincode = document.getElementById('party-pincode').value;
+  const contact = document.getElementById('party-contact').value;
+  const email = document.getElementById('party-email').value;
+  const whatsapp = document.getElementById('party-whatsapp').value || '';
+  
+  const party = {
+    id: editId ? parseInt(editId) : Date.now(),
+    companyId: appData.currentCompany.id,
+    name,
+    gstin,
+    pan,
+    address,
+    city,
+    state,
+    pincode,
+    contact,
+    whatsappNumber: whatsapp,
+    email
+  };
+  
+  if (editId) {
+    const index = appData.parties.findIndex(p => p.id === parseInt(editId));
+    if (index !== -1) {
+      appData.parties[index] = party;
+      showToast('Party updated successfully');
+    }
+  } else {
+    appData.parties.push(party);
+    showToast('Party added successfully');
+  }
+  
+  clearPartyForm();
+  loadPartyList();
+}
+
+function clearPartyForm() {
+  document.getElementById('party-form').reset();
+  document.getElementById('edit-party-id').value = '';
+  document.getElementById('party-form-title').textContent = 'Add Party';
+}
+
+function loadPartyList() {
+  const tbody = document.getElementById('party-list-table');
+  const parties = getFilteredParties();
+  
+  tbody.innerHTML = parties.map(p => `
+    <tr>
+      <td>${p.name}</td>
+      <td>${p.gstin}</td>
+      <td>${p.city}</td>
+      <td>${p.state}</td>
+      <td>${p.contact || 'N/A'}</td>
+      <td>${p.whatsappNumber || 'N/A'}</td>
+      <td>
+        <button class="btn btn--sm btn--secondary action-btn" onclick="editParty(${p.id})">Edit</button>
+        <button class="btn btn--sm btn--danger action-btn" onclick="deleteParty(${p.id})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function editParty(id) {
+  const party = appData.parties.find(p => p.id === id);
+  if (!party) return;
+  
+  showPage('party-master');
+  
+  document.getElementById('edit-party-id').value = party.id;
+  document.getElementById('party-form-title').textContent = 'Edit Party';
+  document.getElementById('party-name').value = party.name;
+  document.getElementById('party-gstin').value = party.gstin;
+  document.getElementById('party-pan').value = party.pan || '';
+  document.getElementById('party-address').value = party.address;
+  document.getElementById('party-city').value = party.city;
+  document.getElementById('party-state').value = party.state;
+  document.getElementById('party-pincode').value = party.pincode;
+  document.getElementById('party-contact').value = party.contact || '';
+  document.getElementById('party-email').value = party.email || '';
+  
+  const whatsappInput = document.getElementById('party-whatsapp');
+  if (whatsappInput) {
+    whatsappInput.value = party.whatsappNumber || '';
+  }
+  
+  window.scrollTo(0, 0);
+}
+
+function deleteParty(id) {
+  if (!confirm('Are you sure you want to delete this party?')) return;
+  
+  const index = appData.parties.findIndex(p => p.id === id);
+  if (index !== -1) {
+    appData.parties.splice(index, 1);
+    showToast('Party deleted successfully');
+    loadPartyList();
+  }
+}
+
+// GST Master
+function loadGSTMaster() {
+  loadFilingTracker();
+}
+
+function generateGSTR1() {
+  const month = document.getElementById('gstr1-month').value;
+  const year = document.getElementById('gstr1-year').value;
+  const period = `${year}-${month}`;
+  
+  const allInvoices = getFilteredInvoices();
+  const invoices = allInvoices.filter(inv => inv.date.startsWith(period));
+  
+  if (invoices.length === 0) {
+    showToast('No invoices found for this period', 'error');
+    return;
+  }
+  
+  const totalInvoices = invoices.length;
+  const totalTaxable = invoices.reduce((sum, inv) => sum + inv.taxableAmount, 0);
+  const totalCGST = invoices.reduce((sum, inv) => sum + inv.cgst, 0);
+  const totalSGST = invoices.reduce((sum, inv) => sum + inv.sgst, 0);
+  const totalIGST = invoices.reduce((sum, inv) => sum + inv.igst, 0);
+  const totalTax = totalCGST + totalSGST + totalIGST;
+  
+  document.getElementById('gstr1-total-invoices').textContent = totalInvoices;
+  document.getElementById('gstr1-taxable').textContent = formatCurrency(totalTaxable);
+  document.getElementById('gstr1-cgst').textContent = formatCurrency(totalCGST);
+  document.getElementById('gstr1-sgst').textContent = formatCurrency(totalSGST);
+  document.getElementById('gstr1-igst').textContent = formatCurrency(totalIGST);
+  document.getElementById('gstr1-total-tax').textContent = formatCurrency(totalTax);
+  
+  document.getElementById('gstr1-summary').style.display = 'block';
+  showToast('GSTR-1 report generated successfully');
+}
+
+function downloadGSTR1JSON() {
+  const month = document.getElementById('gstr1-month').value;
+  const year = document.getElementById('gstr1-year').value;
+  const period = `${year}-${month}`;
+  
+  const invoices = appData.invoices.filter(inv => inv.date.startsWith(period));
+  
+  const gstr1Data = {
+    gstin: appData.settings.gstin,
+    fp: period,
+    b2b: invoices.map(inv => {
+      const party = getPartyById(inv.billToParty);
+      return {
+        ctin: party ? party.gstin : '',
+        inv: [{
+          inum: inv.invoiceNo,
+          idt: inv.date,
+          val: inv.total,
+          itms: [{
+            txval: inv.taxableAmount,
+            iamt: inv.igst,
+            camt: inv.cgst,
+            samt: inv.sgst
+          }]
+        }]
+      };
+    })
+  };
+  
+  const blob = new Blob([JSON.stringify(gstr1Data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `GSTR1_${period}.json`;
+  a.click();
+  showToast('GSTR-1 JSON downloaded');
+}
+
+function downloadGSTR1Excel() {
+  showToast('Excel export feature - download initiated');
+}
+
+function generateGSTR3B() {
+  const month = document.getElementById('gstr3b-month').value;
+  const year = document.getElementById('gstr3b-year').value;
+  const period = `${year}-${month}`;
+  
+  const allInvoices = getFilteredInvoices();
+  const allPurchases = getFilteredPurchases();
+  const invoices = allInvoices.filter(inv => inv.date.startsWith(period));
+  const purchases = allPurchases.filter(p => p.date.startsWith(period));
+  
+  const outwardTaxable = invoices.reduce((sum, inv) => sum + inv.taxableAmount, 0);
+  const outwardCGST = invoices.reduce((sum, inv) => sum + inv.cgst, 0);
+  const outwardSGST = invoices.reduce((sum, inv) => sum + inv.sgst, 0);
+  const outwardIGST = invoices.reduce((sum, inv) => sum + inv.igst, 0);
+  
+  const itc = purchases.reduce((sum, p) => sum + p.cgst + p.sgst + p.igst, 0);
+  const netTax = (outwardCGST + outwardSGST + outwardIGST) - itc;
+  
+  document.getElementById('gstr3b-outward-taxable').textContent = formatCurrency(outwardTaxable);
+  document.getElementById('gstr3b-outward-cgst').textContent = formatCurrency(outwardCGST);
+  document.getElementById('gstr3b-outward-sgst').textContent = formatCurrency(outwardSGST);
+  document.getElementById('gstr3b-outward-igst').textContent = formatCurrency(outwardIGST);
+  document.getElementById('gstr3b-itc').textContent = formatCurrency(itc);
+  document.getElementById('gstr3b-net-tax').textContent = formatCurrency(netTax);
+  
+  document.getElementById('gstr3b-summary').style.display = 'block';
+  showToast('GSTR-3B summary generated successfully');
+}
+
+function downloadGSTR3BJSON() {
+  const month = document.getElementById('gstr3b-month').value;
+  const year = document.getElementById('gstr3b-year').value;
+  const period = `${year}-${month}`;
+  
+  const gstr3bData = {
+    gstin: appData.settings.gstin,
+    ret_period: period,
+    // Simplified structure
+  };
+  
+  const blob = new Blob([JSON.stringify(gstr3bData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `GSTR3B_${period}.json`;
+  a.click();
+  showToast('GSTR-3B JSON downloaded');
+}
+
+function downloadGSTR3BExcel() {
+  showToast('Excel export feature - download initiated');
+}
+
+function loadFilingTracker() {
+  const tbody = document.getElementById('filing-tracker-table');
+  tbody.innerHTML = appData.gstFilings.map(f => `
+    <tr>
+      <td>${f.month}</td>
+      <td>${formatDate(f.gstr1DueDate)}</td>
+      <td><span class="status status--${f.gstr1Status === 'filed' ? 'success' : 'pending'}">${f.gstr1Status}</span></td>
+      <td>${formatDate(f.gstr3bDueDate)}</td>
+      <td><span class="status status--${f.gstr3bStatus === 'filed' ? 'success' : 'pending'}">${f.gstr3bStatus}</span></td>
+      <td>
+        ${f.gstr1Status === 'pending' ? `<button class="btn btn--sm btn--primary" onclick="markGSTRFiled('${f.month}', 'gstr1')">Mark GSTR-1 Filed</button>` : ''}
+        ${f.gstr3bStatus === 'pending' ? `<button class="btn btn--sm btn--primary" onclick="markGSTRFiled('${f.month}', 'gstr3b')">Mark GSTR-3B Filed</button>` : ''}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function markGSTRFiled(month, type) {
+  const filing = appData.gstFilings.find(f => f.month === month);
+  if (!filing) return;
+  
+  if (type === 'gstr1') {
+    filing.gstr1Status = 'filed';
+    showToast('GSTR-1 marked as filed');
+  } else if (type === 'gstr3b') {
+    filing.gstr3bStatus = 'filed';
+    showToast('GSTR-3B marked as filed');
+  }
+  
+  loadFilingTracker();
+  loadDashboard();
+}
+
+// Ledger
+function loadLedger() {
+  populateLedgerDropdowns();
+}
+
+function populateLedgerDropdowns() {
+  const partySelect = document.getElementById('ledger-party-select');
+  const vehicleSelect = document.getElementById('ledger-vehicle-select');
+  
+  const parties = getFilteredParties();
+  const vehicles = getFilteredVehicles();
+  
+  partySelect.innerHTML = '<option value="">Select Party</option>' + 
+    parties.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  
+  vehicleSelect.innerHTML = '<option value="">Select Vehicle</option>' + 
+    vehicles.map(v => `<option value="${v.id}">${v.vehicleNo}</option>`).join('');
+}
+
+function loadPartyLedger(partyId) {
+  const party = getPartyById(partyId);
+  if (!party) return;
+  
+  const ledgerEntries = appData.ledger.filter(l => l.type === 'party' && l.name === party.name);
+  const tbody = document.getElementById('party-ledger-table');
+  
+  if (ledgerEntries.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No transactions found</td></tr>';
+    document.getElementById('party-ledger-summary').style.display = 'none';
+    return;
+  }
+  
+  let balance = 0;
+  const rows = ledgerEntries.map(l => {
+    if (l.transType === 'debit') {
+      balance += l.amount;
+    } else {
+      balance -= l.amount;
+    }
+    return `
+      <tr>
+        <td>${formatDate(l.date)}</td>
+        <td>${l.remarks || l.reference || 'Transaction'}</td>
+        <td>${l.transType === 'debit' ? formatCurrency(l.amount) : ''}</td>
+        <td>${l.transType === 'credit' ? formatCurrency(l.amount) : ''}</td>
+        <td>${formatCurrency(balance)}</td>
+        <td>
+          <button class="btn btn--sm btn--danger" onclick="deleteLedgerEntry(${l.id})">Delete</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+  
+  tbody.innerHTML = rows;
+  
+  const totalDebit = ledgerEntries.filter(l => l.transType === 'debit').reduce((sum, l) => sum + l.amount, 0);
+  const totalCredit = ledgerEntries.filter(l => l.transType === 'credit').reduce((sum, l) => sum + l.amount, 0);
+  
+  document.getElementById('party-total-debit').textContent = formatCurrency(totalDebit);
+  document.getElementById('party-total-credit').textContent = formatCurrency(totalCredit);
+  document.getElementById('party-closing-balance').textContent = formatCurrency(totalDebit - totalCredit);
+  document.getElementById('party-ledger-summary').style.display = 'grid';
+}
+
+function loadVehicleLedger(vehicleId) {
+  const vehicle = getVehicleById(vehicleId);
+  if (!vehicle) return;
+  
+  const ledgerEntries = appData.ledger.filter(l => l.type === 'vehicle' && l.name === vehicle.vehicleNo);
+  const tbody = document.getElementById('vehicle-ledger-table');
+  
+  if (ledgerEntries.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No transactions found</td></tr>';
+    document.getElementById('vehicle-ledger-summary').style.display = 'none';
+    return;
+  }
+  
+  let balance = 0;
+  const rows = ledgerEntries.map(l => {
+    if (l.transType === 'debit') {
+      balance += l.amount;
+    } else {
+      balance -= l.amount;
+    }
+    return `
+      <tr>
+        <td>${formatDate(l.date)}</td>
+        <td>${l.remarks || l.reference || 'Transaction'}</td>
+        <td>${l.transType === 'debit' ? formatCurrency(l.amount) : ''}</td>
+        <td>${l.transType === 'credit' ? formatCurrency(l.amount) : ''}</td>
+        <td>${formatCurrency(balance)}</td>
+        <td>
+          <button class="btn btn--sm btn--danger" onclick="deleteLedgerEntry(${l.id})">Delete</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+  
+  tbody.innerHTML = rows;
+  
+  const totalDebit = ledgerEntries.filter(l => l.transType === 'debit').reduce((sum, l) => sum + l.amount, 0);
+  const totalCredit = ledgerEntries.filter(l => l.transType === 'credit').reduce((sum, l) => sum + l.amount, 0);
+  
+  document.getElementById('vehicle-total-debit').textContent = formatCurrency(totalDebit);
+  document.getElementById('vehicle-total-credit').textContent = formatCurrency(totalCredit);
+  document.getElementById('vehicle-closing-balance').textContent = formatCurrency(totalDebit - totalCredit);
+  document.getElementById('vehicle-ledger-summary').style.display = 'grid';
+}
+
+function addTransaction(type, name) {
+  document.getElementById('transaction-type').value = type;
+  document.getElementById('transaction-name').value = name;
+  document.getElementById('transaction-date').value = getTodayDate();
+  document.getElementById('transaction-modal').classList.add('show');
+}
+
+function saveTransaction(e) {
+  e.preventDefault();
+  
+  const type = document.getElementById('transaction-type').value;
+  const name = document.getElementById('transaction-name').value;
+  const date = document.getElementById('transaction-date').value;
+  const transType = document.getElementById('transaction-trans-type').value;
+  const amount = parseFloat(document.getElementById('transaction-amount').value);
+  const paymentMode = document.getElementById('transaction-payment-mode').value;
+  const reference = document.getElementById('transaction-reference').value;
+  const remarks = document.getElementById('transaction-remarks').value;
+  
+  const transaction = {
+    id: Date.now(),
+    date,
+    type,
+    name,
+    transType,
+    amount,
+    paymentMode,
+    reference,
+    remarks
+  };
+  
+  appData.ledger.push(transaction);
+  showToast('Transaction added successfully');
+  
+  document.getElementById('transaction-modal').classList.remove('show');
+  document.getElementById('transaction-form').reset();
+  
+  // Reload ledger
+  if (type === 'party') {
+    const partyId = document.getElementById('ledger-party-select').value;
+    if (partyId) loadPartyLedger(partyId);
+  } else {
+    const vehicleId = document.getElementById('ledger-vehicle-select').value;
+    if (vehicleId) loadVehicleLedger(vehicleId);
+  }
+}
+
+function deleteLedgerEntry(id) {
+  if (!confirm('Are you sure you want to delete this transaction?')) return;
+  
+  const index = appData.ledger.findIndex(l => l.id === id);
+  if (index !== -1) {
+    appData.ledger.splice(index, 1);
+    showToast('Transaction deleted successfully');
+    
+    // Reload ledger
+    const partyId = document.getElementById('ledger-party-select').value;
+    const vehicleId = document.getElementById('ledger-vehicle-select').value;
+    
+    if (partyId) loadPartyLedger(partyId);
+    if (vehicleId) loadVehicleLedger(vehicleId);
+  }
+}
+
+// Settings
+function loadSettings() {
+  // Load WhatsApp templates
+  const invoiceTemplate = document.getElementById('whatsapp-invoice-template');
+  const reminderTemplate = document.getElementById('whatsapp-reminder-template');
+  
+  if (invoiceTemplate) {
+    invoiceTemplate.value = appData.whatsappTemplates.invoice;
+  }
+  
+  if (reminderTemplate) {
+    reminderTemplate.value = appData.whatsappTemplates.reminder;
+  }
+  
+  document.getElementById('company-name').value = appData.settings.companyName;
+  document.getElementById('company-gstin').value = appData.settings.gstin;
+  document.getElementById('company-pan').value = appData.settings.pan;
+  document.getElementById('company-address').value = appData.settings.address;
+  document.getElementById('company-state').value = appData.settings.state;
+  document.getElementById('bank-name').value = appData.settings.bankName;
+  document.getElementById('account-number').value = appData.settings.accountNo;
+  document.getElementById('ifsc-code').value = appData.settings.ifsc;
+  document.getElementById('logo-url').value = appData.settings.logoUrl;
+  document.getElementById('financial-year').value = appData.settings.financialYear;
+}
+
+function saveSettings(e) {
+  e.preventDefault();
+  
+  appData.settings.companyName = document.getElementById('company-name').value;
+  appData.settings.gstin = document.getElementById('company-gstin').value;
+  appData.settings.pan = document.getElementById('company-pan').value;
+  appData.settings.address = document.getElementById('company-address').value;
+  appData.settings.state = document.getElementById('company-state').value;
+  appData.settings.bankName = document.getElementById('bank-name').value;
+  appData.settings.accountNo = document.getElementById('account-number').value;
+  appData.settings.ifsc = document.getElementById('ifsc-code').value;
+  appData.settings.logoUrl = document.getElementById('logo-url').value;
+  appData.settings.financialYear = document.getElementById('financial-year').value;
+  
+  showToast('Settings saved successfully');
+}
+
+function backupData() {
+  const dataStr = JSON.stringify(appData, null, 2);
+  const blob = new Blob([dataStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `transporter_dost_backup_${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  showToast('Data backup downloaded successfully');
+}
+
+function restoreData() {
+  document.getElementById('restore-file').click();
+}
+
+function handleRestoreFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    try {
+      const data = JSON.parse(event.target.result);
+      Object.assign(appData, data);
+      showToast('Data restored successfully');
+      loadDashboard();
+    } catch (error) {
+      showToast('Invalid backup file', 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Event Listeners
+function initEventListeners() {
+  // Login
+  document.getElementById('login-form').addEventListener('submit', handleLogin);
+  document.getElementById('password-toggle').addEventListener('click', function() {
+    const passwordInput = document.getElementById('login-password');
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      this.textContent = '👁️';
+    } else {
+      passwordInput.type = 'password';
+      this.textContent = '👁️';
+    }
+  });
+  document.getElementById('forgot-password').addEventListener('click', (e) => {
+    e.preventDefault();
+    alert('Please contact your administrator to reset your password.');
+  });
+  
+  // Close dropdowns when clicking outside
+  document.addEventListener('click', (e) => {
+    const profileDropdown = document.getElementById('profileDropdown');
+    const companyDropdown = document.getElementById('companySwitcher');
+    
+    if (profileDropdown && !profileDropdown.contains(e.target)) {
+      const profileMenu = document.getElementById('profileMenu');
+      if (profileMenu) profileMenu.style.display = 'none';
+    }
+    
+    if (companyDropdown && !companyDropdown.contains(e.target)) {
+      const companyMenu = document.getElementById('companyMenu');
+      if (companyMenu) companyMenu.style.display = 'none';
+    }
+  });
+  
+  // Profile modal
+  document.getElementById('close-profile-modal').addEventListener('click', () => {
+    document.getElementById('profile-modal').classList.remove('show');
+  });
+  
+  // Password modal
+  document.getElementById('close-password-modal').addEventListener('click', () => {
+    document.getElementById('password-modal').classList.remove('show');
+  });
+  document.getElementById('cancel-password-change').addEventListener('click', () => {
+    document.getElementById('password-modal').classList.remove('show');
+  });
+  document.getElementById('change-password-form').addEventListener('submit', handlePasswordChange);
+  
+  // Invoice
+  document.getElementById('invoice-form').addEventListener('submit', saveInvoice);
+  document.getElementById('add-item-btn').addEventListener('click', addInvoiceItem);
+  document.getElementById('clear-invoice-form').addEventListener('click', clearInvoiceForm);
+  document.getElementById('bill-to-party').addEventListener('change', () => updatePartyDetails('bill-to-party'));
+  document.getElementById('ship-to-party').addEventListener('change', () => updatePartyDetails('ship-to-party'));
+  document.getElementById('copy-bill-to').addEventListener('click', copyBillToShip);
+  document.getElementById('vehicle-select').addEventListener('change', updateVehicleDetails);
+  document.getElementById('manual-vehicle-toggle').addEventListener('change', toggleManualVehicle);
+  document.getElementById('gst-rate').addEventListener('change', calculateInvoiceTotal);
+  document.getElementById('search-invoice').addEventListener('input', searchInvoices);
+  
+  // Purchase
+  document.getElementById('purchase-form').addEventListener('submit', savePurchase);
+  document.getElementById('clear-purchase-form').addEventListener('click', clearPurchaseForm);
+  document.getElementById('purchase-amount').addEventListener('input', calculatePurchaseTotal);
+  document.getElementById('purchase-gst-rate').addEventListener('change', calculatePurchaseTotal);
+  
+  // Item Master
+  document.getElementById('item-form').addEventListener('submit', saveItem);
+  document.getElementById('clear-item-form').addEventListener('click', clearItemForm);
+  document.getElementById('search-item').addEventListener('input', searchItems);
+  
+  // Vehicle Master
+  document.getElementById('vehicle-form').addEventListener('submit', saveVehicle);
+  document.getElementById('clear-vehicle-form').addEventListener('click', clearVehicleForm);
+  document.getElementById('search-vehicle').addEventListener('input', searchVehicles);
+  
+  // Party Master
+  document.getElementById('party-form').addEventListener('submit', saveParty);
+  document.getElementById('clear-party-form').addEventListener('click', clearPartyForm);
+  document.getElementById('search-party').addEventListener('input', searchParties);
+  
+  // GST Master
+  document.getElementById('generate-gstr1').addEventListener('click', generateGSTR1);
+  document.getElementById('download-gstr1-json').addEventListener('click', downloadGSTR1JSON);
+  document.getElementById('download-gstr1-excel').addEventListener('click', downloadGSTR1Excel);
+  document.getElementById('generate-gstr3b').addEventListener('click', generateGSTR3B);
+  document.getElementById('download-gstr3b-json').addEventListener('click', downloadGSTR3BJSON);
+  document.getElementById('download-gstr3b-excel').addEventListener('click', downloadGSTR3BExcel);
+  
+  // Ledger
+  document.getElementById('ledger-party-select').addEventListener('change', (e) => {
+    if (e.target.value) loadPartyLedger(parseInt(e.target.value));
+  });
+  document.getElementById('ledger-vehicle-select').addEventListener('change', (e) => {
+    if (e.target.value) loadVehicleLedger(parseInt(e.target.value));
+  });
+  document.getElementById('add-party-transaction').addEventListener('click', () => {
+    const partyId = document.getElementById('ledger-party-select').value;
+    if (!partyId) {
+      showToast('Please select a party first', 'error');
+      return;
+    }
+    const party = getPartyById(parseInt(partyId));
+    addTransaction('party', party.name);
+  });
+  document.getElementById('add-vehicle-transaction').addEventListener('click', () => {
+    const vehicleId = document.getElementById('ledger-vehicle-select').value;
+    if (!vehicleId) {
+      showToast('Please select a vehicle first', 'error');
+      return;
+    }
+    const vehicle = getVehicleById(parseInt(vehicleId));
+    addTransaction('vehicle', vehicle.vehicleNo);
+  });
+  document.getElementById('transaction-form').addEventListener('submit', saveTransaction);
+  document.getElementById('close-transaction-modal').addEventListener('click', () => {
+    document.getElementById('transaction-modal').classList.remove('show');
+  });
+  document.getElementById('cancel-transaction').addEventListener('click', () => {
+    document.getElementById('transaction-modal').classList.remove('show');
+  });
+  
+  // WhatsApp modal
+  const closeWhatsAppModal = document.getElementById('close-whatsapp-modal');
+  if (closeWhatsAppModal) {
+    closeWhatsAppModal.addEventListener('click', () => {
+      document.getElementById('whatsapp-modal').classList.remove('show');
+    });
+  }
+  
+  const cancelWhatsApp = document.getElementById('cancel-whatsapp');
+  if (cancelWhatsApp) {
+    cancelWhatsApp.addEventListener('click', () => {
+      document.getElementById('whatsapp-modal').classList.remove('show');
+    });
+  }
+  
+  const sendWhatsAppBtn = document.getElementById('send-whatsapp-btn');
+  if (sendWhatsAppBtn) {
+    sendWhatsAppBtn.addEventListener('click', sendWhatsAppMessage);
+  }
+  
+  // Company modal
+  const addCompanyBtn = document.getElementById('add-company-btn');
+  if (addCompanyBtn) {
+    addCompanyBtn.addEventListener('click', showAddCompanyModal);
+  }
+  
+  const closeCompanyModal = document.getElementById('close-company-modal');
+  if (closeCompanyModal) {
+    closeCompanyModal.addEventListener('click', () => {
+      document.getElementById('company-modal').classList.remove('show');
+    });
+  }
+  
+  const cancelCompanyForm = document.getElementById('cancel-company-form');
+  if (cancelCompanyForm) {
+    cancelCompanyForm.addEventListener('click', () => {
+      document.getElementById('company-modal').classList.remove('show');
+    });
+  }
+  
+  const companyForm = document.getElementById('company-form');
+  if (companyForm) {
+    companyForm.addEventListener('submit', saveCompanyForm);
+  }
+  
+  // WhatsApp templates
+  const saveTemplatesBtn = document.getElementById('save-whatsapp-templates');
+  if (saveTemplatesBtn) {
+    saveTemplatesBtn.addEventListener('click', () => {
+      appData.whatsappTemplates.invoice = document.getElementById('whatsapp-invoice-template').value;
+      appData.whatsappTemplates.reminder = document.getElementById('whatsapp-reminder-template').value;
+      showToast('WhatsApp templates saved successfully');
+    });
+  }
+  
+  const scanDocBtn = document.getElementById('scan-document-btn');
+  if (scanDocBtn) {
+    scanDocBtn.addEventListener('click', () => {
+      alert('Camera feature coming soon! This will allow you to scan documents and barcodes.');
+    });
+  }
+  
+  const manageCompaniesBtn = document.getElementById('manage-companies-btn');
+  if (manageCompaniesBtn) {
+    manageCompaniesBtn.addEventListener('click', () => {
+      alert('Company management interface - Add, edit, or deactivate companies.');
+    });
+  }
+  
+  // User Management
+  const addUserBtn = document.getElementById('add-user-btn');
+  if (addUserBtn) {
+    addUserBtn.addEventListener('click', showAddUserModal);
+  }
+  
+  const closeUserModal = document.getElementById('close-user-modal');
+  if (closeUserModal) {
+    closeUserModal.addEventListener('click', () => {
+      document.getElementById('user-modal').classList.remove('show');
+    });
+  }
+  
+  const cancelUserForm = document.getElementById('cancel-user-form');
+  if (cancelUserForm) {
+    cancelUserForm.addEventListener('click', () => {
+      document.getElementById('user-modal').classList.remove('show');
+    });
+  }
+  
+  const userForm = document.getElementById('user-form');
+  if (userForm) {
+    userForm.addEventListener('submit', saveUserForm);
+  }
+  
+  const searchUser = document.getElementById('search-user');
+  if (searchUser) {
+    searchUser.addEventListener('input', loadUsersList);
+  }
+  
+  const filterRole = document.getElementById('filter-role');
+  if (filterRole) {
+    filterRole.addEventListener('change', loadUsersList);
+  }
+  
+  const filterStatus = document.getElementById('filter-status');
+  if (filterStatus) {
+    filterStatus.addEventListener('change', loadUsersList);
+  }
+  
+  const userPasswordToggle = document.getElementById('user-password-toggle');
+  if (userPasswordToggle) {
+    userPasswordToggle.addEventListener('click', function() {
+      const passwordInput = document.getElementById('user-password');
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        this.textContent = '👁️';
+      } else {
+        passwordInput.type = 'password';
+        this.textContent = '👁️';
+      }
+    });
+  }
+  
+  // Settings
+  document.getElementById('settings-form').addEventListener('submit', saveSettings);
+  document.getElementById('backup-data').addEventListener('click', backupData);
+  document.getElementById('restore-data').addEventListener('click', restoreData);
+  document.getElementById('restore-file').addEventListener('change', handleRestoreFile);
+  
+  // Print Modal
+  document.getElementById('close-print-modal').addEventListener('click', () => {
+    document.getElementById('print-modal').classList.remove('show');
+  });
+  document.getElementById('close-print-btn').addEventListener('click', () => {
+    document.getElementById('print-modal').classList.remove('show');
+  });
+  document.getElementById('print-invoice-btn').addEventListener('click', () => {
+    window.print();
+  });
+  
+  // Tabs
+  // Navigation handling - close sidebar on page change for mobile
+  document.querySelectorAll('.nav-item, .submenu-item').forEach(item => {
+    item.addEventListener('click', () => {
+      if (window.innerWidth <= 768) {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        sidebar.classList.remove('open');
+        overlay.style.display = 'none';
+      }
+    });
+  });
+  
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const tabName = tab.getAttribute('data-tab');
+      const parent = tab.closest('section');
+      parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      parent.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+      tab.classList.add('active');
+      parent.querySelector(`#${tabName}`).classList.add('active');
+    });
+  });
+}
+
+function showProfileModal() {
+  document.getElementById('profile-name').value = appData.currentUser.name;
+  document.getElementById('profile-email').value = appData.currentUser.email;
+  document.getElementById('profile-role').value = appData.currentUser.role.replace('_', ' ').toUpperCase();
+  document.getElementById('profile-phone').value = appData.currentUser.phone;
+  document.getElementById('profile-modal').classList.add('show');
+}
+
+function showPasswordModal() {
+  document.getElementById('change-password-form').reset();
+  document.getElementById('password-modal').classList.add('show');
+}
+
+function handlePasswordChange(e) {
+  e.preventDefault();
+  
+  const currentPassword = document.getElementById('current-password').value;
+  const newPassword = document.getElementById('new-password').value;
+  const confirmPassword = document.getElementById('confirm-password').value;
+  
+  // Find user
+  const user = appData.users.find(u => u.id === appData.currentUser.id);
+  
+  if (!user || user.password !== currentPassword) {
+    showToast('Current password is incorrect', 'error');
+    return;
+  }
+  
+  if (newPassword.length < 6) {
+    showToast('New password must be at least 6 characters', 'error');
+    return;
+  }
+  
+  if (newPassword !== confirmPassword) {
+    showToast('Passwords do not match', 'error');
+    return;
+  }
+  
+  user.password = newPassword;
+  showToast('Password changed successfully');
+  document.getElementById('password-modal').classList.remove('show');
+  document.getElementById('change-password-form').reset();
+}
+
+function updatePartyDetails(selectId) {
+  const select = document.getElementById(selectId);
+  const detailsDiv = document.getElementById(selectId.replace('party', 'details'));
+  const partyId = select.value;
+  
+  if (!partyId) {
+    detailsDiv.innerHTML = '';
+    return;
+  }
+  
+  const party = getPartyById(partyId);
+  if (!party) return;
+  
+  detailsDiv.innerHTML = `
+    <strong>GSTIN:</strong> ${party.gstin}<br>
+    <strong>Address:</strong> ${party.address}, ${party.city}, ${party.state} - ${party.pincode}
+  `;
+  
+  calculateInvoiceTotal();
+}
+
+function copyBillToShip() {
+  const billToValue = document.getElementById('bill-to-party').value;
+  document.getElementById('ship-to-party').value = billToValue;
+  updatePartyDetails('ship-to-party');
+}
+
+function updateVehicleDetails() {
+  const vehicleId = document.getElementById('vehicle-select').value;
+  const detailsDiv = document.getElementById('vehicle-details');
+  
+  if (!vehicleId) {
+    detailsDiv.innerHTML = '';
+    return;
+  }
+  
+  const vehicle = getVehicleById(vehicleId);
+  if (!vehicle) return;
+  
+  detailsDiv.innerHTML = `
+    <strong>Driver:</strong> ${vehicle.driverName}<br>
+    <strong>Contact:</strong> ${vehicle.driverContact}
+  `;
+}
+
+function toggleManualVehicle() {
+  const isManual = document.getElementById('manual-vehicle-toggle').checked;
+  const selectDiv = document.getElementById('vehicle-select');
+  const manualDiv = document.getElementById('vehicle-manual');
+  
+  if (isManual) {
+    selectDiv.style.display = 'none';
+    manualDiv.style.display = 'block';
+  } else {
+    selectDiv.style.display = 'block';
+    manualDiv.style.display = 'none';
+  }
+}
+
+function searchInvoices(e) {
+  const searchTerm = e.target.value.toLowerCase();
+  const rows = document.querySelectorAll('#invoice-list-table tr');
+  
+  rows.forEach(row => {
+    const invoiceNo = row.cells[0]?.textContent.toLowerCase() || '';
+    if (invoiceNo.includes(searchTerm)) {
+      row.style.display = '';
+    } else {
+      row.style.display = 'none';
+    }
+  });
+}
+
+function searchItems(e) {
+  const searchTerm = e.target.value.toLowerCase();
+  const rows = document.querySelectorAll('#item-list-table tr');
+  
+  rows.forEach(row => {
+    const itemName = row.cells[0]?.textContent.toLowerCase() || '';
+    if (itemName.includes(searchTerm)) {
+      row.style.display = '';
+    } else {
+      row.style.display = 'none';
+    }
+  });
+}
+
+function searchVehicles(e) {
+  const searchTerm = e.target.value.toLowerCase();
+  const rows = document.querySelectorAll('#vehicle-list-table tr');
+  
+  rows.forEach(row => {
+    const vehicleNo = row.cells[0]?.textContent.toLowerCase() || '';
+    if (vehicleNo.includes(searchTerm)) {
+      row.style.display = '';
+    } else {
+      row.style.display = 'none';
+    }
+  });
+}
+
+function searchParties(e) {
+  const searchTerm = e.target.value.toLowerCase();
+  const rows = document.querySelectorAll('#party-list-table tr');
+  
+  rows.forEach(row => {
+    const partyName = row.cells[0]?.textContent.toLowerCase() || '';
+    const gstin = row.cells[1]?.textContent.toLowerCase() || '';
+    if (partyName.includes(searchTerm) || gstin.includes(searchTerm)) {
+      row.style.display = '';
+    } else {
+      row.style.display = 'none';
+    }
+  });
+}
+
+// User Management Functions
+function loadUserManagement() {
+  loadUsersList();
+  updateUserCount();
+}
+
+function loadUsersList() {
+  const tbody = document.getElementById('users-list-table');
+  const searchTerm = document.getElementById('search-user').value.toLowerCase();
+  const roleFilter = document.getElementById('filter-role').value;
+  const statusFilter = document.getElementById('filter-status').value;
+  
+  let users = appData.users;
+  
+  // Filter by role and company access
+  if (appData.currentUser.role === 'company_admin') {
+    // Company admin sees only users in their companies
+    users = users.filter(u => 
+      u.companies.some(cid => appData.currentUser.companies.includes(cid))
+    );
+  }
+  
+  // Apply search filter
+  if (searchTerm) {
+    users = users.filter(u => 
+      u.name.toLowerCase().includes(searchTerm) || 
+      u.email.toLowerCase().includes(searchTerm)
+    );
+  }
+  
+  // Apply role filter
+  if (roleFilter) {
+    users = users.filter(u => u.role === roleFilter);
+  }
+  
+  // Apply status filter
+  if (statusFilter) {
+    users = users.filter(u => 
+      statusFilter === 'active' ? u.active : !u.active
+    );
+  }
+  
+  if (users.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No users found. Click "Add New User" to create one.</td></tr>';
+    updateUserCount(0, 0);
+    return;
+  }
+  
+  tbody.innerHTML = users.map(user => {
+    const companyNames = user.companies
+      .map(cid => {
+        const comp = appData.companies.find(c => c.id === cid);
+        return comp ? comp.name : '';
+      })
+      .filter(n => n)
+      .join(', ');
+    
+    const lastLogin = user.lastLogin ? formatDateTime(user.lastLogin) : 'Never';
+    const canEdit = appData.currentUser.id !== user.id;
+    const canDelete = appData.currentUser.id !== user.id;
+    
+    return `
+      <tr>
+        <td>${user.name}</td>
+        <td>${user.email}</td>
+        <td><span class="role-badge role-${user.role}">${getRoleLabel(user.role)}</span></td>
+        <td>${companyNames || 'None'}</td>
+        <td><span class="status-badge status-${user.active ? 'active' : 'inactive'}">${user.active ? 'Active' : 'Inactive'}</span></td>
+        <td>${lastLogin}</td>
+        <td>
+          <button class="btn-icon" onclick="editUser(${user.id})" title="Edit">✏️</button>
+          ${canEdit ? `<button class="btn-icon" onclick="toggleUserStatus(${user.id})" title="${user.active ? 'Deactivate' : 'Activate'}">🔒</button>` : ''}
+          ${canDelete ? `<button class="btn-icon btn-danger" onclick="deleteUser(${user.id})" title="Delete">🗑️</button>` : ''}
+        </td>
+      </tr>
+    `;
+  }).join('');
+  
+  updateUserCount(users.length, appData.users.length);
+}
+
+function updateUserCount(filtered, total) {
+  const countDiv = document.getElementById('user-count');
+  if (filtered !== undefined && total !== undefined) {
+    countDiv.textContent = `Showing ${filtered} of ${total} users`;
+  } else {
+    countDiv.textContent = '';
+  }
+}
+
+function getRoleLabel(role) {
+  const labels = {
+    'super_admin': 'Super Admin',
+    'company_admin': 'Company Admin',
+    'manager': 'Manager',
+    'accountant': 'Accountant',
+    'viewer': 'Viewer'
+  };
+  return labels[role] || role;
+}
+
+function formatDateTime(isoString) {
+  if (!isoString) return '';
+  const date = new Date(isoString);
+  return date.toLocaleDateString('en-IN') + ' ' + date.toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit'});
+}
+
+function showAddUserModal() {
+  document.getElementById('edit-user-id').value = '';
+  document.getElementById('user-modal-title').textContent = 'Add New User';
+  document.getElementById('user-form').reset();
+  document.getElementById('user-active').checked = true;
+  document.getElementById('user-email').readOnly = false;
+  document.getElementById('save-user-btn').textContent = 'Create User';
+  
+  // Show password fields for new user
+  document.getElementById('password-fields').style.display = 'grid';
+  document.getElementById('user-password').required = true;
+  document.getElementById('user-confirm-password').required = true;
+  
+  loadCompanyCheckboxes();
+  document.getElementById('user-modal').classList.add('show');
+}
+
+function loadCompanyCheckboxes() {
+  const container = document.getElementById('user-companies-checkboxes');
+  let companies = appData.companies.filter(c => c.active);
+  
+  // Company admin can only assign their companies
+  if (appData.currentUser.role === 'company_admin') {
+    companies = companies.filter(c => appData.currentUser.companies.includes(c.id));
+  }
+  
+  container.innerHTML = companies.map(c => `
+    <label style="display: flex; align-items: center; gap: var(--space-4);">
+      <input type="checkbox" class="company-checkbox" value="${c.id}"> ${c.name}
+    </label>
+  `).join('');
+}
+
+function editUser(userId) {
+  const user = appData.users.find(u => u.id === userId);
+  if (!user) return;
+  
+  document.getElementById('edit-user-id').value = user.id;
+  document.getElementById('user-modal-title').textContent = 'Edit User';
+  document.getElementById('user-name').value = user.name;
+  document.getElementById('user-email').value = user.email;
+  document.getElementById('user-email').readOnly = true;
+  document.getElementById('user-phone').value = user.phone || '';
+  document.getElementById('user-role').value = user.role;
+  document.getElementById('user-active').checked = user.active;
+  document.getElementById('save-user-btn').textContent = 'Update User';
+  
+  // Hide password fields for edit
+  document.getElementById('password-fields').style.display = 'none';
+  document.getElementById('user-password').required = false;
+  document.getElementById('user-confirm-password').required = false;
+  
+  loadCompanyCheckboxes();
+  
+  // Check user's companies
+  user.companies.forEach(cid => {
+    const checkbox = document.querySelector(`.company-checkbox[value="${cid}"]`);
+    if (checkbox) checkbox.checked = true;
+  });
+  
+  document.getElementById('user-modal').classList.add('show');
+}
+
+function saveUserForm(e) {
+  e.preventDefault();
+  
+  const editId = document.getElementById('edit-user-id').value;
+  const name = document.getElementById('user-name').value;
+  const email = document.getElementById('user-email').value;
+  const phone = document.getElementById('user-phone').value;
+  const role = document.getElementById('user-role').value;
+  const active = document.getElementById('user-active').checked;
+  
+  // Get selected companies
+  const selectedCompanies = Array.from(document.querySelectorAll('.company-checkbox:checked')).map(cb => parseInt(cb.value));
+  
+  if (selectedCompanies.length === 0) {
+    showToast('Please select at least one company', 'error');
+    return;
+  }
+  
+  // Validate phone if provided
+  if (phone && phone.length !== 10) {
+    showToast('Phone number must be 10 digits', 'error');
+    return;
+  }
+  
+  if (editId) {
+    // Update existing user
+    const user = appData.users.find(u => u.id === parseInt(editId));
+    if (user) {
+      // Check if trying to change own role
+      if (user.id === appData.currentUser.id && user.role !== role) {
+        showToast('You cannot change your own role', 'error');
+        return;
+      }
+      
+      user.name = name;
+      user.phone = phone;
+      user.role = role;
+      user.companies = selectedCompanies;
+      user.active = active;
+      
+      showToast('User updated successfully!');
+    }
+  } else {
+    // Create new user
+    const password = document.getElementById('user-password').value;
+    const confirmPassword = document.getElementById('user-confirm-password').value;
+    
+    if (password.length < 6) {
+      showToast('Password must be at least 6 characters', 'error');
+      return;
+    }
+    
+    if (password !== confirmPassword) {
+      showToast('Passwords do not match', 'error');
+      return;
+    }
+    
+    // Check email uniqueness
+    if (appData.users.find(u => u.email === email)) {
+      showToast('Email already exists. Please use a different email address.', 'error');
+      return;
+    }
+    
+    const newId = Math.max(...appData.users.map(u => u.id), 0) + 1;
+    appData.users.push({
+      id: newId,
+      email,
+      password,
+      name,
+      phone,
+      role,
+      companies: selectedCompanies,
+      active,
+      lastLogin: null,
+      createdDate: new Date().toISOString(),
+      createdBy: appData.currentUser.id
+    });
+    
+    showToast('User created successfully! They can now login with their email and password.');
+  }
+  
+  document.getElementById('user-modal').classList.remove('show');
+  loadUsersList();
+}
+
+function toggleUserStatus(userId) {
+  if (userId === appData.currentUser.id) {
+    showToast('Cannot deactivate yourself', 'error');
+    return;
+  }
+  
+  const user = appData.users.find(u => u.id === userId);
+  if (!user) return;
+  
+  const action = user.active ? 'deactivate' : 'activate';
+  if (!confirm(`Are you sure you want to ${action} user "${user.name}"?`)) return;
+  
+  user.active = !user.active;
+  showToast(`User ${user.active ? 'activated' : 'deactivated'} successfully!${!user.active ? ' They can no longer login.' : ''}`);
+  loadUsersList();
+}
+
+function deleteUser(userId) {
+  if (userId === appData.currentUser.id) {
+    showToast('Cannot delete yourself', 'error');
+    return;
+  }
+  
+  const user = appData.users.find(u => u.id === userId);
+  if (!user) return;
+  
+  if (!confirm(`Are you sure you want to delete user "${user.name}"?\nThis action cannot be undone.`)) return;
+  
+  const index = appData.users.findIndex(u => u.id === userId);
+  if (index !== -1) {
+    appData.users.splice(index, 1);
+    showToast('User deleted successfully!');
+    loadUsersList();
+  }
+}
+
+// Initialize app
+document.addEventListener('DOMContentLoaded', () => {
+  initNavigation();
+  initEventListeners();
+  initMobileFeatures();
+  initPWA();
+  
+  // Check authentication on load
+  checkAuthentication();
+});
+
+function initMobileFeatures() {
+  // Hamburger menu
+  const hamburger = document.getElementById('hamburger-menu');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  const sidebarClose = document.getElementById('sidebar-close');
+  
+  if (hamburger) {
+    hamburger.addEventListener('click', () => {
+      sidebar.classList.add('open');
+      overlay.style.display = 'block';
+      sidebarClose.style.display = 'block';
+    });
+  }
+  
+  if (overlay) {
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.style.display = 'none';
+    });
+  }
+  
+  if (sidebarClose) {
+    sidebarClose.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.style.display = 'none';
+    });
+  }
+  
+  // Bottom navigation
+  document.querySelectorAll('.bottom-nav-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+      const page = item.getAttribute('data-page');
+      if (page) {
+        showPage(page);
+        document.querySelectorAll('.bottom-nav-item').forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+        
+        // Close sidebar on mobile after selection
+        if (window.innerWidth <= 768) {
+          sidebar.classList.remove('open');
+          overlay.style.display = 'none';
+        }
+      }
+    });
+  });
+  
+  // Responsive handling
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768) {
+      sidebar.classList.remove('open');
+      overlay.style.display = 'none';
+      document.getElementById('hamburger-menu').style.display = 'none';
+      document.getElementById('bottom-nav').style.display = 'none';
+    } else if (appData.currentUser && appData.currentCompany) {
+      document.getElementById('hamburger-menu').style.display = 'flex';
+      document.getElementById('bottom-nav').style.display = 'flex';
+    }
+  });
+  
+  // Check online/offline status
+  window.addEventListener('online', () => {
+    document.getElementById('offline-indicator').style.display = 'none';
+    showToast('You\'re back online!');
+  });
+  
+  window.addEventListener('offline', () => {
+    document.getElementById('offline-indicator').style.display = 'block';
+    showToast('You\'re offline', 'error');
+  });
+}
+
+function initPWA() {
+  // PWA install prompt
+  let deferredPrompt;
+  const installBtn = document.getElementById('install-app-btn');
+  
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    
+    // Show install button on mobile
+    if (window.innerWidth <= 768) {
+      installBtn.style.display = 'block';
+    }
+  });
+  
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) {
+        showToast('App already installed or not installable', 'error');
+        return;
+      }
+      
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      
+      if (outcome === 'accepted') {
+        showToast('App installed successfully!');
+      }
+      
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+  }
+  
+  // Add PWA manifest dynamically
+  const manifest = {
+    name: 'Transporter Dost Pro',
+    short_name: 'TD Pro',
+    description: 'Multi-Company GST Billing Software for Transport Business',
+    start_url: '/',
+    display: 'standalone',
+    background_color: '#1e3a8a',
+    theme_color: '#3b82f6',
+    orientation: 'any',
+    icons: [
+      {
+        src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="75" font-size="75">🚚</text></svg>',
+        sizes: '192x192',
+        type: 'image/svg+xml'
+      }
+    ]
+  };
+  
+  const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const manifestURL = URL.createObjectURL(manifestBlob);
+  document.getElementById('manifest-placeholder').setAttribute('href', manifestURL);
+}
